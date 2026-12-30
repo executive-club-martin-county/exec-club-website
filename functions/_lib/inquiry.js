@@ -65,10 +65,11 @@ export function recipients(value) {
 
 export function buildEmail(entry, id, receivedAt, waiting = 0) {
   const { form, fields } = entry;
+  // Every subject starts with "New contact from", so one mail rule can keep real inquiries in the inbox.
   const subject = {
-    member: `Website inquiry for ${fields.member}, from ${fields.name}`,
-    guest: `Guest visit request from ${fields.name}`,
-    contact: `Website message from ${fields.name}`,
+    member: `New contact from ${fields.name}: inquiry for ${fields.member}`,
+    guest: `New contact from ${fields.name}: guest visit`,
+    contact: `New contact from ${fields.name}: website message`,
   }[form];
   const lines = Object.entries(FORMS[form])
     .filter(([key]) => key !== 'message' && fields[key])

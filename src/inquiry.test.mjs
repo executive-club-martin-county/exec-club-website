@@ -119,6 +119,12 @@ test('a name cannot add lines to the subject', () => {
   const { entry } = validate({ ...contact, name: 'A\r\nBcc: x@example.com' });
   assert.equal(buildEmail(entry, 'id', 'now').subject.includes('\n'), false);
 });
+test('every email subject starts the same way, so a mail rule can catch it', () => {
+  for (const extra of [{ form: 'contact' }, { form: 'guest' }, { form: 'member', member: 'Sergio Nativi' }]) {
+    const entry = { form: extra.form, fields: { name: 'Pat Lee', member: extra.member } };
+    assert.match(buildEmail(entry, 'id', 'now').subject, /^New contact from Pat Lee: /);
+  }
+});
 test('cleans the recipient list', () => assert.deepEqual(recipients(' a@example.com,,bad, a@example.com ,b@example.com'), ['a@example.com', 'b@example.com']));
 test('refuses other sites, and answers with a page when JavaScript is off', async () => {
   const body = () => { const d = new FormData(); Object.entries(contact).forEach(([k, v]) => d.set(k, v)); return d; };
