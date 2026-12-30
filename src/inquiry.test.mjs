@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { validate, recipients, buildEmail, handle, serve } from '../functions/_lib/inquiry.js';
+import { validate, recipients, buildEmail, handle, serve, network } from '../functions/_lib/inquiry.js';
 
 const schema = readFileSync(new URL('../migrations/0001_inquiries.sql', import.meta.url), 'utf8');
 const contact = { form: 'contact', name: 'Test Person', email: 'test@example.com', topic: 'Something else', message: 'Hello\nthere' };
@@ -95,7 +95,18 @@ test('stops reading a body that is too big, whatever size it claims', async () =
 });
 test('limits email while the database is down', async () => {
   const f = mail(); const e = env({ INQUIRIES_DB: d1({ broken: true }) });
-  for (let i = 0; i < 20; i++) await handle(contact, e, { fetcher: f, now: new Date(Date.now() + 9e6) });
+  const now = new Date(Date.now() + 9e6);
+  for (let i = 0; i < 20; i++) await handle(contact, e, { fetcher: f, now, address: '10.0.0.1' });
+  assert.equal(f.calls.length, 5);
+  await handle(contact, e, { fetcher: f, now, address: '10.0.0.2' });
+  assert.equal(f.calls.length, 6);
+});
+test('addresses in one IPv6 network share a limit', async () => {
+  assert.equal(network('2001:db8:1:2:aaaa::1'), network('2001:0db8:0001:0002:bbbb:cccc:dddd:eeee'));
+  assert.notEqual(network('2001:db8:1:2::1'), network('2001:db8:1:3::1'));
+  assert.equal(network('2001:db8::1'), '2001:db8:0:0'); assert.equal(network('::ffff:10.0.0.1'), '10.0.0.1');
+  const e = env(); const f = mail();
+  for (let i = 1; i <= 9; i++) await handle(contact, e, { fetcher: f, address: `2001:db8:1:2::${i}` });
   assert.equal(f.calls.length, 5);
 });
 test('rejects bad input', () => {

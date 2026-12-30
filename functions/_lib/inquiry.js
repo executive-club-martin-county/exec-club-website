@@ -110,19 +110,33 @@ async function countWaiting(db, now) {
   return Number(row && row.n) || 0;
 }
 
+/** One home or office usually holds a whole IPv6 /64, so those addresses count as one visitor. */
+export function network(address) {
+  const a = String(address || '').trim().toLowerCase().split('%')[0];
+  const v4 = a.match(/^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) return v4[1];
+  if (!a.includes(':')) return a;
+  const [head, tail] = a.split('::');
+  const start = head ? head.split(':') : [];
+  const end = tail ? tail.split(':') : [];
+  const middle = tail === undefined ? [] : Array(Math.max(0, 8 - start.length - end.length)).fill('0');
+  return [...start, ...middle, ...end].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+}
+
 /** A short fingerprint of the visitor's address, used only for the hourly limit and erased after it. */
 async function fingerprint(address) {
-  if (!address) return '';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`exec-club-form:${address}`));
+  const from = network(address);
+  if (!from) return '';
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`exec-club-form:${from}`));
   return [...new Uint8Array(digest)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // Used only while the database is unreachable, when slots can't be counted there.
 let withoutDb = [];
-function claimWithoutDb(now) {
-  withoutDb = withoutDb.filter((t) => t > now.getTime() - HOUR);
-  if (withoutDb.length >= MAX_EMAILS_PER_VISITOR) return false;
-  withoutDb.push(now.getTime());
+function claimWithoutDb(client, now) {
+  withoutDb = withoutDb.filter((e) => e.at > now.getTime() - HOUR);
+  if (withoutDb.length >= MAX_EMAILS_PER_HOUR || withoutDb.filter((e) => e.client === client).length >= MAX_EMAILS_PER_VISITOR) return false;
+  withoutDb.push({ at: now.getTime(), client });
   return true;
 }
 
@@ -169,11 +183,11 @@ export async function handle(raw, env, { fetcher = fetch, now = new Date(), id =
     else {
       let claimed; let waiting = 0;
       try {
-        claimed = saved ? await claimSlot(db, id, client, now) : claimWithoutDb(now);
+        claimed = saved ? await claimSlot(db, id, client, now) : claimWithoutDb(client, now);
         if (saved && claimed) waiting = await countWaiting(db, now);
       } catch (e) {
         console.error('email limit not checked', id, e && e.message);
-        claimed ??= claimWithoutDb(now);
+        claimed ??= claimWithoutDb(client, now);
       }
       notifyStatus = claimed ? await sendEmail(env, entry, id, receivedAt, waiting, fetcher) : 'held';
     }
