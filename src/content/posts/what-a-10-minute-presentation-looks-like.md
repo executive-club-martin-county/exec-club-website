@@ -9,7 +9,7 @@ sample: true
 recap: false
 excerpt: Most Wednesdays, one member gets the floor for ten minutes. Here's one way to use them, and why a breakfast table full of referral partners is the best audience in town.
 ---
-Every Wednesday at 7:45 AM, the Executive Club of Martin County meets for breakfast at Berry Fresh Café in Stuart. Every member gets a 30-second commercial, every week. And every week except the first of the month, one member gets something bigger: ten minutes to talk about their business and the referrals they want.
+Every Wednesday at 7:30 AM, the Executive Club of Martin County meets for breakfast at Berry Fresh Café in Stuart. Every member gets a 30-second commercial, every week. And every week except the first of the month, one member gets something bigger: ten minutes to talk about their business and the referrals they want.
 
 Ten minutes doesn't sound like much. Over eggs and coffee, in front of a table full of people who actually want to send you business, it's plenty.
 

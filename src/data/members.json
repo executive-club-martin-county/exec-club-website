@@ -217,7 +217,7 @@
       "town": "Stuart",
       "website": "https://onesothebysrealty.com",
       "websiteLabel": "onesothebysrealty.com",
-      "websiteNote": "Listed on today's site as \"onsothebysrealty.com\", likely a typo. To confirm.",
+      "websiteNote": null,
       "keywords": ["realtor", "real estate", "homes", "agent", "realty"]
     },
     {
@@ -275,6 +275,6 @@
       "keywords": ["funeral", "cremation", "memorial", "pre-planning"]
     }
   ],
-  "availableSlots": 2,
-  "availableNote": "Today's directory shows two \"Available\" cards. Their profession labels are unclear, so the preview shows them as open seats."
+  "availableSlots": 1,
+  "availableNote": "How many Available cards close the directory."
 }

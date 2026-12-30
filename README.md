@@ -1,11 +1,15 @@
-**Version:** 2.5
-**Last updated:** 2026-12-15
+**Version:** 3.0
+**Last updated:** 2026-12-30
 
-# Executive Club of Martin County: website preview
+# Executive Club of Martin County: website
 
-A static, mobile-first preview of a new site for the Executive Club of Martin County. It has 42 pages in eight sections: home, **The Executive Network** (the member directory, with a landing page and inquiry form for each of the 20 members), **Events** (a static list of gatherings), **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles, presentation recaps and member spotlights by industry), and **About and leadership**. It also has contact, code of conduct, presentations, a "What's new vs. today's site" page for leadership, and a 404 page.
+A static, mobile-first site for the Executive Club of Martin County: home, **The Executive Network** (the member directory, with a page and inquiry form for each member), **Events**, **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles and videos), and **About and leadership**, plus contact, code of conduct, presentations and a 404 page.
 
-Every page has `<meta name="robots" content="noindex">` and a visible **Preview** badge. Forms are mocked: they say "This is a preview" and send nothing.
+**Unfinished copy never shows.** Posts and member copy marked `sample: true` are left out, and so is anything still in `[square brackets]`. A section appears once it has real content.
+
+**Search engines are asked not to list the site** until `listedInSearch` in `src/data/site.json` is `true`. That is a launch decision for the club's leadership. Turn it on after the club's address points here. The `pages.dev` address stays out of search either way.
+
+The three forms (member inquiry, guest visit, contact) save each entry and email the club; see "Forms" in `ONBOARDING.md`.
 
 ## View it
 
@@ -26,7 +30,8 @@ A person can follow the same skill file by hand. Edit the data, then run the bui
 ## Build and checks
 
 `npm run build` (or `node src/build.mjs`) needs Node 18 or newer and has no dependencies. It writes the site to `site/` and refuses to finish if:
-- a page is missing `noindex` or the Preview badge
+- a page's search setting doesn't match `src/data/site.json`
+- unfinished text such as `[to be supplied]` reaches a page
 - an internal link or `#anchor` is broken
 - an image is loaded from another site
 - a dollar amount, an email address or a phone number appears in page text
@@ -36,27 +41,10 @@ A person can follow the same skill file by hand. Edit the data, then run the bui
 
 Publishing is an admin decision. Nothing in this repository publishes on its own.
 
-- **From this repository (how the preview runs):** Cloudflare Pages is connected to the repository, with build command `npm run build` and output directory `site`. Every pull request gets its own preview link, and merging to `main` publishes.
+- **From this repository (how the site runs):** Cloudflare Pages is connected to the repository, with build command `npm run build` and output directory `site`. Every pull request gets its own preview link, and merging to `main` publishes.
 - **Direct upload (no Git):** run the build, then upload the `site/` folder in Cloudflare → Workers & Pages → Create → Pages → Upload assets.
 
-`site/_headers` adds `X-Robots-Tag: noindex` to every response as a second lock on noindex. `site/_redirects` sends today's `/our-members` and `/event-calendar` links to the new pages, and adds the short addresses `/network`, `/visit` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
-
-## Homepage pink demo
-
-The homepage background can be turned hot pink for a live demonstration, and it stays pink until someone turns it off. There is no timer.
-
-Robby asks Chief. Chief runs one command from a server. Plain curl is enough. Either GET or POST works, and running the same command again does the same thing. Everyone refreshes the homepage to see it. When the demo is over, Robby asks Chief to turn it off, Chief runs the off command, and everyone refreshes again.
-
-```
-curl https://exec-club-preview.pages.dev/live-edit/<token>/on
-curl https://exec-club-preview.pages.dev/live-edit/<token>/off
-```
-
-On prints `{"ok":true,"pink":true}`. Off prints `{"ok":true,"pink":false}`. The token is the private value already chosen for this demo. It is not written in this repository.
-
-Opening `/live-edit/<token>` by itself only shows whether pink is on. It does not turn pink on or off, so a saved home-screen link cannot flip it. `/live-edit/state` is what the homepage reads on refresh. That response is not cached.
-
-The flag is one small file, `live-edit/homepage-pink.json`, in the existing R2 bucket `exec-club-media` (Pages binding `EXEC_CLUB_MEDIA`). The preview deployment uses that same bucket as production, so curling `/on` on a preview URL turns the production homepage pink too. Use the production URLs above, and do not try the switch on a preview link.
+`site/_headers` adds `X-Robots-Tag: noindex` to every response as a second lock while the site isn't listed. The build also writes `sitemap.xml` and `robots.txt`. `site/_redirects` sends the old site's `/our-members` and `/event-calendar` links to the new pages, and adds the short addresses `/network`, `/visit` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
 
 ## Stack and why
 
@@ -64,14 +52,14 @@ The flag is one small file, `live-edit/homepage-pink.json`, in the existing R2 b
 
 - **Data in plain files.** Club facts, members, open professions, presenters and categories are JSON. Posts and member page copy are markdown. An AI or a careful person can edit them without touching the design.
 - **No dependencies on purpose.** No `node_modules`, no framework upgrades to own, and nothing to patch. If the site ever outgrows this, the templates port to a site generator such as Eleventy almost line for line, and the data files stay as they are.
-- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request, mocked forms and the pen stroke on the home page menu. Every page reads fine without JavaScript.
+- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request, forms and the pen stroke on the home page menu. Every page reads fine without JavaScript.
 - **External requests:** Google Fonts (Newsreader for headlines, Atkinson Hyperlegible Next for everything else), loaded without blocking the page. Google Maps loads only when a visitor taps "Show the map." The club logo is stored locally in `src/assets/img/`.
 
 ## Look
 
 Deep navy and champagne gold on warm ivory, with serif headlines. The club's marlin logo is unchanged; only the empty margin around it was trimmed.
 
-The look is called "first light", because the club meets at 7:45 AM:
+The look is called "first light", because the club meets at 7:30 AM:
 
 - **Home page hero:** a sunrise over the water, drawn in CSS with no photos. The marlin in front of the sun is cut from the club's own logo file. The sun rises once when the page loads, and stays still for visitors who ask for reduced motion.
 - **Seating chart:** one ruled cell per profession, with open seats in gold.
@@ -99,12 +87,13 @@ ONBOARDING.md        for club admins: ownership, volunteers, approvals
 package.json         npm run build / npm run serve (no dependencies)
 site/                the built site (generated; deploy this folder)
 src/build.mjs        the build plus its checks
-src/data/            club, members, categories, open professions, presenters, events, what's new
+src/data/            club, members, categories, open professions, presenters, events, site address and search setting
 src/content/         posts/*.md and members/*.md
 src/templates/       layout, pages, components, icons
 src/assets/          css/site.css, js/site.js, img/ (club logo)
 src/static/          favicon.svg, _headers, _redirects, _routes.json
-functions/           Pages Functions for the pink on/off switch
+functions/           the form handler (api/inquiry.js)
+migrations/          the form database table
 ```
 
 ---
@@ -118,3 +107,5 @@ functions/           Pages Functions for the pink on/off switch
 | 2.3 | 2026-12-13 | Minor | Noted three planned pieces that are not built yet: an expansion of AGENTS.md, a meeting index, and notes for every meeting with an article and video only for real presentations. |
 | 2.4 | 2026-12-13 | Minor | Added a static Events page. Gatherings are edited in `src/data/events.json`. |
 | 2.5 | 2026-12-15 | Minor | Homepage pink demo stays on until Chief turns it off. No timer. |
+| 2.6 | 2026-12-30 | Minor | Forms save each entry in the club's Cloudflare database and email the club. |
+| 3.0 | 2026-12-30 | Major | Launch-ready: Preview labels, placeholders, sample posts, the comparison page and the pink demo are gone. Added the club's address, sitemap, link-preview image and one search setting. |

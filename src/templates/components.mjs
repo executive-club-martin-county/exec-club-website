@@ -1,5 +1,5 @@
 // Reusable pieces. Each takes plain data plus the page's URL helper `u`.
-import { esc, ph, initials, callName } from '../lib/html.mjs';
+import { esc, initials, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
 // Shows the member's photo when members.json has a "photo" (a path under src/assets, e.g. img/members/<slug>.jpg); otherwise their initials.
@@ -32,7 +32,7 @@ export function memberCard(member, group, u) {
   const search = [member.name, member.business, member.category, member.town, group.name, ...(member.keywords || [])].join(' ');
   const site = member.website
     ? `<a class="btn btn-secondary btn-small" href="${esc(member.website)}" rel="noopener">Visit website<span class="sr-only"> of ${esc(member.business)}</span></a>`
-    : `<span class="muted" style="align-self:center;font-size:.92rem">${ph('Website link — to confirm')}</span>`;
+    : '';
   return `<li class="card member-card" data-member-card data-group="${esc(group.slug)}" data-search="${esc(search)}">
   <div class="member-top">
     ${porthole(member, group, '', u)}
@@ -58,7 +58,7 @@ export function availableCard(u, n) {
       <p class="member-biz">This seat is open${n ? ` (${n})` : ''}</p>
     </div>
   </div>
-  <p class="mb-0 muted">${ph('Profession for this open seat — to confirm')}</p>
+  <p class="mb-0 muted">Don't see your profession here? The seat could be yours.</p>
   <div class="member-actions">
     <a class="btn btn-sun btn-small" href="${u('/membership/#open-professions')}">See open professions</a>
   </div>
@@ -79,33 +79,57 @@ export function postCard(post, ctx) {
   const cat = categoriesBySlug[post.category];
   return `<article class="card post-card">
   <p class="post-type">${POST_TYPES[postType(post)]}</p>
-  <div class="post-tags">${post.sample !== false ? '<span class="tag tag-sample">Sample post</span>' : ''}<a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a></div>
+  <div class="post-tags"><a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a></div>
   <h3><a href="${u(`/blog/${post.slug}/`)}">${esc(post.title)}</a></h3>
   <p>${esc(post.excerpt)}</p>
   <p class="post-byline">${porthole(author, ctx.groupOf(author), 'porthole-sm', u)}<span><strong>${esc(author.name)}</strong><br>${esc(author.business)}</span></p>
 </article>`;
 }
 
-const previewNote = `<p class="form-preview-note">${icon.info}<span><strong>This is a preview.</strong> This form doesn't send anything yet.</span></p>`;
+/** One post on its own: picture beside the words, with the video first when there is one. */
+export function featurePost(post, ctx) {
+  const { u, panels } = ctx;
+  const panel = panels.find((p) => p.post === post.slug);
+  const poster = (post.md.match(/poster="([^"]+)"/) || [])[1];
+  const article = u(`/blog/${post.slug}/`);
+  const video = panel && u(`/panels/${panel.slug}/`);
+  return `<article class="feature-post">
+  ${poster ? `<a class="feature-pic" href="${video || article}"><img src="${u(poster)}" width="1280" height="720" alt="${esc(post.title)}" loading="lazy" decoding="async"></a>` : ''}
+  <div>
+    <h3><a href="${article}">${esc(post.title)}</a></h3>
+    <p>${esc(post.excerpt)}</p>
+    <div class="actions">${video ? `<a class="btn btn-primary" href="${video}">Play the video</a>` : ''}<a class="btn btn-secondary" href="${article}">Read the article</a></div>
+  </div>
+</article>`;
+}
 
+/**
+ * Shared start of every form. `form` tells /api/inquiry which fields to expect.
+ * The hidden "company_url" box is a trap for bots: people never see it, so an entry that fills it is saved but not emailed.
+ */
+const formStart = (kind, labelledby) => `<form class="form" data-form action="/api/inquiry" method="post" aria-labelledby="${labelledby}">
+  <input type="hidden" name="form" value="${kind}">
+  <div class="sr-only" aria-hidden="true"><label>Leave this empty <input name="company_url" tabindex="-1" autocomplete="off"></label></div>`;
+
+/** Hidden until site.js shows it. The first line is the good outcome; site.js replaces it if something goes wrong. */
 const status = (detail) =>
-  `<div class="form-status" role="status" tabindex="-1">This is a preview. Nothing was sent.<span>${detail}</span></div>`;
+  `<div class="form-status" role="status" tabindex="-1"><strong>Thank you. Your message was received.</strong><span>${detail}</span></div>`;
 
-/** Inquiry form on a member's landing page: "sends a lead to [Name]". */
+/** Inquiry form on a member's landing page. The club receives it and passes it to the member. */
 export function inquiryForm(member) {
   const who = callName(member.name);
   const id = `inq-${member.slug}`;
-  return `<form class="form" data-preview-form action="#" method="post" aria-labelledby="${id}-title">
+  return `${formStart('member', `${id}-title`)}
+  <input type="hidden" name="member" value="${esc(member.name)}, ${esc(member.business)}">
   <h2 id="${id}-title">Send ${esc(who)} an inquiry</h2>
-  <p class="mb-0">Your message goes straight to ${esc(member.name)} at ${esc(member.business)}.</p>
-  ${previewNote}
+  <p class="mb-0">The club passes your message to ${esc(member.name)} at ${esc(member.business.replace(/\.$/, ''))}.</p>
   <div><label for="${id}-name">Your name</label><input id="${id}-name" name="name" autocomplete="name" required></div>
   <div><label for="${id}-email">Email</label><input id="${id}-email" name="email" type="email" autocomplete="email" required></div>
   <div><label for="${id}-phone">Phone <span class="hint">(optional)</span></label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel"></div>
   <div><label for="${id}-msg">How can ${esc(who)} help?</label><textarea id="${id}-msg" name="message" required></textarea></div>
   <div><label for="${id}-ref">Referred by a club member? <span class="hint">(optional)</span></label><input id="${id}-ref" name="referred_by"></div>
   <button class="btn btn-primary" type="submit">Send to ${esc(who)}</button>
-  ${status(`On the live site, this would go straight to ${esc(member.name)} and be counted as a club referral.`)}
+  ${status(`The club will pass it to ${esc(member.name)}.`)}
 </form>`;
 }
 
@@ -114,10 +138,9 @@ export function inquiryForm(member) {
  * without JavaScript it still offers "first available" and "flexible".
  */
 export function guestForm() {
-  return `<form class="form" data-preview-form action="#" method="post" aria-labelledby="guest-title">
+  return `${formStart('guest', 'guest-title')}
   <h2 id="guest-title">Request a guest visit</h2>
   <p class="mb-0">Tell us a little about you and pick a Wednesday. The club confirms your seat at breakfast.</p>
-  ${previewNote}
   <div class="two-col">
     <div><label for="g-name">Your name</label><input id="g-name" name="name" autocomplete="name" required></div>
     <div><label for="g-email">Email</label><input id="g-email" name="email" type="email" autocomplete="email" required></div>
@@ -135,14 +158,13 @@ export function guestForm() {
   <div><label for="g-ref">Who invited you? <span class="hint">(optional)</span></label><input id="g-ref" name="invited_by" placeholder="A member's name, if someone invited you"></div>
   <div><label for="g-msg">Anything we should know? <span class="hint">(optional)</span></label><textarea id="g-msg" name="message"></textarea></div>
   <button class="btn btn-primary" type="submit">Request my guest visit</button>
-  ${status('On the live site, the club would reply to confirm your Wednesday.')}
+  ${status('The club will reply to confirm your Wednesday.')}
 </form>`;
 }
 
 export function contactForm() {
-  return `<form class="form" data-preview-form action="#" method="post" aria-labelledby="contact-title">
+  return `${formStart('contact', 'contact-title')}
   <h2 id="contact-title">Contact the club</h2>
-  ${previewNote}
   <div class="two-col">
     <div><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required></div>
     <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
@@ -157,7 +179,7 @@ export function contactForm() {
   </div>
   <div><label for="c-msg">Message</label><textarea id="c-msg" name="message" required></textarea></div>
   <button class="btn btn-primary" type="submit">Send message</button>
-  ${status('On the live site, this would go to the club, not to any one member.')}
+  ${status('Someone from the club will reply.')}
 </form>`;
 }
 

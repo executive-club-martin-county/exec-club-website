@@ -1,6 +1,6 @@
-/* Executive Club of Martin County preview: small progressive enhancements.
-   Every page works without this file; it adds the menu toggle, directory filter,
-   member spotlight, seat checker, share button, and the "This is a preview" form behavior. */
+/* Executive Club of Martin County: small progressive enhancements.
+   Mobile menu, guest-date list, forms, directory filter, member spotlight, seat checker, share button,
+   and hiding one-time events once they're over. */
 (function () {
   'use strict';
   var doc = document;
@@ -34,6 +34,11 @@
       if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { toggle.click(); toggle.focus(); }
     });
   }
+
+  /* 2a. Hide a one-time event the day after it happens, even if nobody has rebuilt the site. */
+  var now = new Date();
+  var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  qsa('[data-until]').forEach(function (el) { if (el.getAttribute('data-until') < today) el.hidden = true; });
 
   /* 2b. Guest visit form: offer the next six Wednesdays (the club meets every Wednesday). */
   qsa('select[data-wednesdays]').forEach(function (select) {
@@ -77,14 +82,38 @@
     io.observe(el);
   });
 
-  /* 3. Mocked forms: nothing is sent anywhere. */
-  qsa('form[data-preview-form]').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var status = form.querySelector('.form-status');
+  /* 3. Forms: send without leaving the page, and only say "received" when the server says so. */
+  qsa('form[data-form]').forEach(function (form) {
+    var status = form.querySelector('.form-status');
+    var heading = status.querySelector('strong');
+    var detail = status.querySelector('span');
+    var button = form.querySelector('button[type="submit"]');
+    var thanks = [heading.textContent, detail.textContent];
+    var busy = false;
+    var show = function (ok, first, second) {
+      heading.textContent = first;
+      detail.textContent = second;
+      status.classList.toggle('is-error', !ok);
       status.classList.add('is-visible');
       status.focus();
-      form.reset();
+    };
+    form.addEventListener('submit', function (e) {
+      if (!window.fetch || !window.FormData) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      var label = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Sending...';
+      status.classList.remove('is-visible');
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) { form.reset(); show(true, thanks[0], thanks[1]); }
+          else show(false, 'Your message was not sent.', (data && data.message) || 'Please try again in a few minutes.');
+        })
+        .catch(function () { show(false, 'Your message was not sent.', 'Please check your connection and try again.'); })
+        .then(function () { busy = false; button.disabled = false; button.textContent = label; });
     });
   });
 
@@ -197,7 +226,7 @@
           '</ul></div>';
       } else if (open.length) {
         html = '<div class="res res-open"><strong>' + esc(open[0].name) + ' looks open.</strong>' +
-          'It’s on the open-professions list (to be confirmed by the club). ' +
+          'It’s on our open-professions list. ' +
           '<a href="' + data.guestHref + '">Request a guest visit</a> to start.</div>';
       } else {
         html = '<div class="res res-unknown"><strong>Not on our list yet.</strong>' +
