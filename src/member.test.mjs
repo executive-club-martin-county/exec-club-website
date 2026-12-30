@@ -45,6 +45,19 @@ test('removing a member takes them off every page and opens their seat', () => {
   for (const p of ['index.html', 'members/index.html', 'membership/index.html', 'sitemap.xml']) assert.doesNotMatch(page(p), /jane.doe/i);
 });
 
+test('an old page address goes to the member list until the member returns', () => {
+  const src = copy();
+  const forwards = () => readFileSync(join(src, 'static/_redirects'), 'utf8');
+  addMember(src, jane);
+  writeFileSync(join(src, 'static/_redirects'), forwards() + '# Removed 2020-01-01\n/members/long-gone/*  /members/  302\n');
+  removeMember(src, 'Jane Doe');
+  assert.match(forwards(), /\n# Removed \d{4}-\d{2}-\d{2}\n\/members\/jane-doe\/\*  \/members\/  302\n$/);
+  assert.doesNotMatch(forwards(), /long-gone/);
+  assert.match(forwards(), /\/our-members/);
+  addMember(src, jane);
+  assert.doesNotMatch(forwards(), /jane-doe/);
+});
+
 test('a member with articles or talks is handled without breaking the site', () => {
   const src = copy();
   const talks = { ...json(src, 'presenters.json'), upcoming: [{ when: 'May 5, 2027', type: 'member', member: 'sergio-nativi', who: null, topic: 'Payroll', recap: null }], past: [{ when: 'May 6, 2026', type: 'member', member: 'sergio-nativi', who: null, topic: 'Payroll', recap: null }] };

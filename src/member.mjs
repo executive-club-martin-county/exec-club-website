@@ -26,10 +26,19 @@ const files = (src) => ({
   open: join(src, 'data/open-professions.json'),
   presenters: join(src, 'data/presenters.json'),
   categories: join(src, 'data/categories.json'),
+  redirects: join(src, 'static/_redirects'),
   posts: join(src, 'content/posts'),
   page: (slug) => join(src, `content/members/${slug}.md`),
 });
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+// Cloudflare can keep showing a deleted page for up to a week, so a removed member's old address is sent to the
+// member list. A forward older than 30 days is dropped the next time someone runs this command.
+const FORWARD = /^# Removed (\d{4}-\d{2}-\d{2})\n\/members\/([a-z0-9-]+)\/\*[^\n]*\n/gm;
+function setForward(path, slug, on, today = new Date()) {
+  const kept = readFileSync(path, 'utf8').replace(FORWARD, (line, date, old) => (old === slug || today - new Date(date) > 30 * 86400000 ? '' : line));
+  writeFileSync(path, kept.replace(/\n*$/, '\n') + (on ? `# Removed ${today.toISOString().slice(0, 10)}\n/members/${slug}/*  /members/  302\n` : ''));
+}
 
 /** Takes a member off the site and opens their seat. Changes nothing if a question has to be answered first. */
 export function removeMember(src, who, { seat, articles } = {}) {
@@ -48,7 +57,8 @@ export function removeMember(src, who, { seat, articles } = {}) {
   const done = [];
   data.members = data.members.filter((m) => m !== member);
   writeFileSync(f.members, format(data));
-  done.push(`Took ${member.name} off the member list.`);
+  setForward(f.redirects, member.slug, true);
+  done.push(`Took ${member.name} off the member list. Their old page address now goes to the list.`);
   if (existsSync(f.page(member.slug))) { rmSync(f.page(member.slug)); done.push('Deleted their page copy.'); }
   if (member.photo && existsSync(join(src, 'assets', member.photo))) { rmSync(join(src, 'assets', member.photo)); done.push('Deleted their photo.'); }
   for (const p of theirs) {
@@ -114,6 +124,7 @@ export function addMember(src, d) {
   const lastInGroup = data.members.map((m) => m.group).lastIndexOf(d.group);
   data.members.splice(lastInGroup < 0 ? data.members.length : lastInGroup + 1, 0, member);
   writeFileSync(f.members, format(data));
+  setForward(f.redirects, slug, false);
   done.push(`Added ${d.name}, ${d.business}. Their page is /members/${slug}/.`);
   if (open.professions.some((p) => same(p.name, fills))) {
     open.professions = open.professions.filter((p) => !same(p.name, fills));
