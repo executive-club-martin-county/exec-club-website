@@ -15,7 +15,7 @@ function d1({ broken = false } = {}) {
     sql,
     prepare(q) {
       return { bind: (...a) => ({
-        async run() { if (broken) throw new Error('down'); return sql.prepare(q).run(...a); },
+        async run() { if (broken) throw new Error('down'); return { meta: { changes: Number(sql.prepare(q).run(...a).changes) } }; },
         async first() { if (broken) throw new Error('down'); return sql.prepare(q).get(...a) ?? null; },
       }) };
     },
@@ -57,11 +57,46 @@ test('a filled trap field is saved as spam and not emailed', async () => {
   const e = env(); const f = mail(); await handle({ ...contact, company_url: 'http://x' }, e, { fetcher: f });
   assert.equal(f.calls.length, 0); assert.equal(rows(e)[0].notify_status, 'spam');
 });
-test('stops emailing past the hourly cap but keeps saving', async () => {
+test('stops emailing past the hourly limit but keeps saving', async () => {
   const e = env(); const f = mail();
-  for (let i = 0; i < 32; i++) await handle(contact, e, { fetcher: f });
+  for (let i = 0; i < 32; i++) await handle(contact, e, { fetcher: f, address: `10.0.0.${i}` });
   assert.equal(f.calls.length, 30); assert.equal(rows(e).length, 32);
-  assert.equal(rows(e).filter((r) => r.notify_status === 'held_hourly_cap').length, 2);
+  assert.equal(rows(e).filter((r) => r.notify_status === 'held').length, 2);
+});
+test('entries arriving together cannot slip past the limit', async () => {
+  const e = env(); const f = mail();
+  await Promise.all(Array.from({ length: 40 }, (_, i) => handle(contact, e, { fetcher: f, address: `10.0.1.${i}` })));
+  assert.equal(f.calls.length, 30); assert.equal(rows(e).length, 40);
+});
+test('one visitor cannot use up the limit for everyone', async () => {
+  const e = env(); const f = mail();
+  for (let i = 0; i < 40; i++) await handle(contact, e, { fetcher: f, address: '10.0.0.1' });
+  assert.equal(f.calls.length, 5);
+  const r = await handle(contact, e, { fetcher: f, address: '10.0.0.2' });
+  assert.equal(r.notifyStatus, 'sent'); assert.match(f.calls[5].body.text, /35 other entries were saved/);
+});
+test('failed emails count toward the limit', async () => {
+  const e = env(); const f = mail(500);
+  for (let i = 0; i < 8; i++) await handle(contact, e, { fetcher: f, address: '10.0.0.1' });
+  assert.equal(f.calls.length, 5);
+});
+test('the visitor fingerprint is not the address, and is erased after an hour', async () => {
+  const e = env(); const t = Date.now();
+  await handle(contact, e, { fetcher: mail(), address: '10.0.0.1', now: new Date(t - 2 * 3600000) });
+  assert.match(rows(e)[0].client, /^[0-9a-f]{16}$/);
+  await handle(contact, e, { fetcher: mail(), address: '10.0.0.2', now: new Date(t) });
+  assert.equal(rows(e)[0].client, '');
+});
+test('stops reading a body that is too big, whatever size it claims', async () => {
+  let pulled = 0;
+  const stream = new ReadableStream({ pull(c) { pulled++; if (pulled > 1000) c.close(); else c.enqueue(new Uint8Array(5000)); } });
+  const res = await serve(new Request('https://club.example/api/inquiry', { method: 'POST', body: stream, duplex: 'half', headers: { 'content-type': 'multipart/form-data; boundary=x' } }), env(), { fetcher: mail() });
+  assert.equal(res.status, 413); assert.ok(pulled < 20);
+});
+test('limits email while the database is down', async () => {
+  const f = mail(); const e = env({ INQUIRIES_DB: d1({ broken: true }) });
+  for (let i = 0; i < 20; i++) await handle(contact, e, { fetcher: f, now: new Date(Date.now() + 9e6) });
+  assert.equal(f.calls.length, 5);
 });
 test('rejects bad input', () => {
   assert.ok(validate({ ...contact, form: 'constructor' }).error);

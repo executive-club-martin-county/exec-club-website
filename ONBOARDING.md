@@ -51,7 +51,7 @@ Once volunteers have their own GitHub accounts, also require **one approving rev
 
 The member inquiry, guest visit and contact forms all post to `/api/inquiry`. Each entry is saved first, then emailed, so an email that fails or lands in spam never loses a lead.
 
-**Read the entries:** in the club's Cloudflare account, open **Storage & databases** → **D1** → `exec-club-inquiries` → table `inquiries`. The `notify_status` column says what happened to the email. `sent` means it went out.
+**Read the entries:** in the club's Cloudflare account, open **Storage & databases** → **D1** → `exec-club-inquiries` → table `inquiries`. The `notify_status` column says what happened to the email: `sent` means it went out, `held` means the hourly limit was reached (30 emails in all, 5 from one visitor), and `failed_...` means the email service refused it. Every email also says how many recent entries were saved without one.
 
 **Change who gets the emails:** in the club's Cloudflare account, open **Workers & Pages** → the site → **Settings** → **Variables**, and edit `NOTIFY_TO` for Production (separate addresses with commas). Then open **Deployments** and choose **Retry deployment** on the latest one, so the change takes effect. No code changes.
 
