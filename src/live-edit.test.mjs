@@ -189,7 +189,7 @@ test('the homepage hook has no timer and the worker source has no expiry', () =>
   assert.match(NO_STORE_HEADERS['x-robots-tag'], /noindex/);
 });
 
-test('routing stays on the live-edit path only', () => {
+test('routing stays on the live-edit and form paths only', () => {
   const routes = JSON.parse(readFileSync(join(here, 'static/_routes.json'), 'utf8'));
-  assert.deepEqual(routes, { version: 1, include: ['/live-edit/*'], exclude: [] });
+  assert.deepEqual(routes, { version: 1, include: ['/live-edit/*', '/api/inquiry'], exclude: [] });
 });

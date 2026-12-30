@@ -1,7 +1,7 @@
 # Onboarding: running the club website with volunteers and AI
 
-**Version:** 1.1
-**Last updated:** 2026-12-01
+**Version:** 1.2
+**Last updated:** 2026-12-30
 
 For the club's website admins. It covers who owns what, how to add a volunteer, and how a change gets from a request to the live site. The AI instructions live in `AGENTS.md` and `.agents/skills/site-maintenance/SKILL.md`; this guide doesn't repeat them.
 
@@ -49,7 +49,20 @@ Once volunteers have their own GitHub accounts, also require **one approving rev
 
 ## Forms
 
-Inquiry, guest-visit and contact forms are mocked in the preview. To make them send, the site needs a small Cloudflare Worker and an email service. Their key is stored in Cloudflare's settings, never in this repository. [Form delivery — to be set up before launch]
+The member inquiry, guest visit and contact forms all post to `/api/inquiry`. Each entry is saved first, then emailed, so an email that fails or lands in spam never loses a lead.
+
+**Read the entries:** in the club's Cloudflare account, open **Storage & databases** → **D1** → `exec-club-inquiries` → table `inquiries`. The `notify_status` column says what happened to the email. `sent` means it went out.
+
+**Change who gets the emails:** in the club's Cloudflare account, open **Workers & Pages** → the site → **Settings** → **Variables**, and edit `NOTIFY_TO` for Production (separate addresses with commas). Then open **Deployments** and choose **Retry deployment** on the latest one, so the change takes effect. No code changes.
+
+| Setting | What it is |
+|---|---|
+| `INQUIRIES_DB` | The database. Previews use a separate one, `exec-club-inquiries-preview`, so tests never mix with real leads. |
+| `NOTIFY_TO` | Who gets the emails |
+| `NOTIFY_FROM` | The sending address. It must be on a domain verified with the email service. |
+| `RESEND_API_KEY` | Secret key for the email service. Bridge Ninja's until the club has its own email. |
+
+**When the club gets its own email:** verify the club's domain with an email service, then replace `NOTIFY_FROM` and `RESEND_API_KEY`. Nothing else changes.
 
 ---
 
@@ -57,3 +70,4 @@ Inquiry, guest-visit and contact forms are mocked in the preview. To make them s
 |---|---|---|---|
 | 1.0 | 2026-12-01 | Major | Created: ownership, adding volunteers, the request-to-live flow, approvals and forms. |
 | 1.1 | 2026-12-01 | Minor | Recorded the preview setup: Bridge Ninja hosts it until handover, the repository is public, and `main` requires a pull request. |
+| 1.2 | 2026-12-30 | Minor | Forms are live: where entries are saved, who gets the emails and how to change it. |

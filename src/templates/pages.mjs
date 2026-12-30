@@ -1093,7 +1093,7 @@ export function referrals(ctx) {
   const online = [
     ['Found', 'Every member page and resource center post is written for local searches like "payroll services Stuart FL," and members can share their own page.'],
     ['Chosen', 'Visitors browse the Executive Network by category, open a member\'s page, and see what that member does and their current promotion.'],
-    ['Introduced', 'They send an inquiry from the member\'s page, and it goes straight to that member. In this preview, the forms don\'t send.'],
+    ['Introduced', 'They send an inquiry from the member\'s page, and the club passes it to that member.'],
     ['Credited', `The form asks whether a club member made the referral. ${ph('How the club tracks inquiries — to be decided by leadership')}`],
   ];
   const steps = (rows) => rows.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${h === 'Credited' ? p : esc(p)}</p></li>`).join('');

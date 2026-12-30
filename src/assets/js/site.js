@@ -77,14 +77,38 @@
     io.observe(el);
   });
 
-  /* 3. Mocked forms: nothing is sent anywhere. */
-  qsa('form[data-preview-form]').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var status = form.querySelector('.form-status');
+  /* 3. Forms: send without leaving the page, and only say "received" when the server says so. */
+  qsa('form[data-form]').forEach(function (form) {
+    var status = form.querySelector('.form-status');
+    var heading = status.querySelector('strong');
+    var detail = status.querySelector('span');
+    var button = form.querySelector('button[type="submit"]');
+    var thanks = [heading.textContent, detail.textContent];
+    var busy = false;
+    var show = function (ok, first, second) {
+      heading.textContent = first;
+      detail.textContent = second;
+      status.classList.toggle('is-error', !ok);
       status.classList.add('is-visible');
       status.focus();
-      form.reset();
+    };
+    form.addEventListener('submit', function (e) {
+      if (!window.fetch || !window.FormData) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      var label = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Sending...';
+      status.classList.remove('is-visible');
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.ok) { form.reset(); show(true, thanks[0], thanks[1]); }
+          else show(false, 'Your message was not sent.', (data && data.message) || 'Please try again in a few minutes.');
+        })
+        .catch(function () { show(false, 'Your message was not sent.', 'Please check your connection and try again.'); })
+        .then(function () { busy = false; button.disabled = false; button.textContent = label; });
     });
   });
 

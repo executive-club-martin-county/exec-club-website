@@ -535,17 +535,15 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 }
 .form textarea { min-height: 7.5rem; resize: vertical; }
 .form input:focus-visible, .form textarea:focus-visible, .search-input:focus-visible { border-color: var(--navy-900); }
-.form-preview-note {
-  display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.92rem; color: var(--ink);
-  background: var(--gold-100); border: 1px solid var(--gold-200); border-radius: var(--radius-sm); padding: 0.6rem 0.8rem; margin: 0;
-}
-.form-preview-note svg, .promo svg { width: 1.25rem; height: 1.25rem; flex: none; margin-top: 0.1rem; color: var(--gold-700); }
+.promo svg { width: 1.25rem; height: 1.25rem; flex: none; margin-top: 0.1rem; color: var(--gold-700); }
 .form-status { display: none; }
 .form-status.is-visible {
   display: block; background: var(--sea-100); color: #0f3d3b; border-left: 3px solid var(--sea);
   border-radius: var(--radius-sm); padding: 0.9rem 1rem; font-weight: 700;
 }
 .form-status.is-visible span { display: block; font-weight: 400; margin-top: 0.25rem; }
+.form-status.is-visible.is-error { background: #fbeae7; color: #7a1f14; border-left-color: #b3341f; }
+.form button[disabled] { opacity: 0.65; cursor: progress; }
 .form-card { background: var(--paper); border: 1px solid var(--sand-300); border-top: 2px solid var(--gold); padding: clamp(1.2rem, 3vw, 2rem); }
 .form-card h2 { font-size: 2rem; }
 .two-col { display: grid; gap: 1rem; }

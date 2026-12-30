@@ -208,8 +208,8 @@ try {
   const routes = JSON.parse(readFileSync(join(OUT, '_routes.json'), 'utf8'));
   const include = Array.isArray(routes.include) ? routes.include : [];
   const exclude = Array.isArray(routes.exclude) ? routes.exclude : [];
-  if (routes.version !== 1 || include.length !== 1 || include[0] !== '/live-edit/*' || exclude.length !== 0) {
-    errors.push('_routes.json must invoke Pages Functions only on /live-edit/* so the rest of the site stays static');
+  if (routes.version !== 1 || include.join(' ') !== '/live-edit/* /api/inquiry' || exclude.length !== 0) {
+    errors.push('_routes.json must invoke Pages Functions only on /live-edit/* and /api/inquiry so the rest of the site stays static');
   }
 } catch {
   errors.push('_routes.json is missing or is not valid JSON');

@@ -1,11 +1,11 @@
-**Version:** 2.5
-**Last updated:** 2026-12-15
+**Version:** 2.6
+**Last updated:** 2026-12-30
 
 # Executive Club of Martin County: website preview
 
 A static, mobile-first preview of a new site for the Executive Club of Martin County. It has 42 pages in eight sections: home, **The Executive Network** (the member directory, with a landing page and inquiry form for each of the 20 members), **Events** (a static list of gatherings), **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles, presentation recaps and member spotlights by industry), and **About and leadership**. It also has contact, code of conduct, presentations, a "What's new vs. today's site" page for leadership, and a 404 page.
 
-Every page has `<meta name="robots" content="noindex">` and a visible **Preview** badge. Forms are mocked: they say "This is a preview" and send nothing.
+Every page has `<meta name="robots" content="noindex">` and a visible **Preview** badge. The three forms (member inquiry, guest visit, contact) save each entry and email the club; see "Forms" in `ONBOARDING.md`.
 
 ## View it
 
@@ -64,7 +64,7 @@ The flag is one small file, `live-edit/homepage-pink.json`, in the existing R2 b
 
 - **Data in plain files.** Club facts, members, open professions, presenters and categories are JSON. Posts and member page copy are markdown. An AI or a careful person can edit them without touching the design.
 - **No dependencies on purpose.** No `node_modules`, no framework upgrades to own, and nothing to patch. If the site ever outgrows this, the templates port to a site generator such as Eleventy almost line for line, and the data files stay as they are.
-- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request, mocked forms and the pen stroke on the home page menu. Every page reads fine without JavaScript.
+- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request, forms and the pen stroke on the home page menu. Every page reads fine without JavaScript.
 - **External requests:** Google Fonts (Newsreader for headlines, Atkinson Hyperlegible Next for everything else), loaded without blocking the page. Google Maps loads only when a visitor taps "Show the map." The club logo is stored locally in `src/assets/img/`.
 
 ## Look
@@ -118,3 +118,4 @@ functions/           Pages Functions for the pink on/off switch
 | 2.3 | 2026-12-13 | Minor | Noted three planned pieces that are not built yet: an expansion of AGENTS.md, a meeting index, and notes for every meeting with an article and video only for real presentations. |
 | 2.4 | 2026-12-13 | Minor | Added a static Events page. Gatherings are edited in `src/data/events.json`. |
 | 2.5 | 2026-12-15 | Minor | Homepage pink demo stays on until Chief turns it off. No timer. |
+| 2.6 | 2026-12-30 | Minor | Forms save each entry in the club's Cloudflare database and email the club. |

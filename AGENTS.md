@@ -1,7 +1,7 @@
 # Executive Club of Martin County website: instructions for AI assistants
 
-**Version:** 1.1
-**Last updated:** 2026-12-12
+**Version:** 1.2
+**Last updated:** 2026-12-30
 
 This repository is the club's website. This file is the one set of instructions for every AI tool that edits it: Codex reads it directly, and Claude Code reads it through `CLAUDE.md`. Don't copy these rules anywhere else; point to this file.
 
@@ -15,14 +15,14 @@ This repository is the club's website. This file is the one set of instructions 
 - Every fact lives in a data file: `src/data/*.json` for club facts, members, categories, open professions, presenters and events, and `src/content/` for member page copy and resource center posts (markdown).
 - `node src/build.mjs` turns those files into the finished site in `site/`. It needs Node 18 or newer and nothing else.
 - The look lives in `src/templates/` (page layouts) and `src/assets/css/site.css` (styles). Most requests are data changes; don't touch templates or styles unless asked.
-- There is no server, database or login. Forms are mocked until the club connects real email delivery.
+- The pages are static, with no login. The forms are the one live part: `functions/api/inquiry.js` saves each entry in the club's Cloudflare database, then emails the people on the notify list. The list is a Cloudflare setting, never a file here. See "Forms" in `ONBOARDING.md`.
 
 ## Rules
 
 1. **Facts come from the club or the member.** Never invent quotes, testimonials, results, dates, awards, rankings or bios. If something is missing, use a placeholder in square brackets, for example `[Member tagline — to be supplied]`.
 2. **No prices or dollar amounts anywhere.** Questions about cost get "Ask us about membership."
 3. **Public business facts only.** No personal phone numbers, emails or home addresses on pages. People reach members through the inquiry forms.
-4. **No secrets in the repository.** No passwords, API keys or tokens, not even in comments. The form-delivery key lives in Cloudflare's settings.
+4. **No secrets in the repository.** No passwords, API keys or tokens, not even in comments. The form-delivery key and the list of people who get form emails live in Cloudflare's settings.
 5. **Sample text stays labeled** (`sample: true`) until the member supplies or approves the real copy.
 6. **Keep the club's marlin logo as it is.** Don't redraw, recolor or crop into the mark.
 7. **Leave `noindex` on.** Removing it is the launch decision, made by the club's leadership, not a routine edit.
@@ -40,3 +40,4 @@ This repository is the club's website. This file is the one set of instructions 
 |---|---|---|---|
 | 1.0 | 2026-12-01 | Major | Created for the AI-maintained setup: one instruction file for Codex and Claude Code, pointing to the site-maintenance skill. |
 | 1.1 | 2026-12-12 | Minor | Noted that events live in the data files, with the other club facts. |
+| 1.2 | 2026-12-30 | Minor | Forms now save entries and email the club. |
