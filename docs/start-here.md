@@ -16,9 +16,9 @@ You can change the club's website by asking an AI in plain words. You don't need
    |---|---|---|
    | ChatGPT | Codex | Plus or higher |
    | Claude | Claude Code | Pro or higher |
-   | Grok | Cloud Agents | X Premium subscription or higher |
-   | Gemini | Google Antigravity | A personal Google account |
-   | Copilot | Copilot's cloud agent on GitHub | Pro or higher |
+   | Grok | Cloud Agents, in the Grok Build app or at cursor.com/agents | Premium or higher |
+   | Gemini | Google Antigravity | Any, with a personal Google account |
+   | Copilot | Copilot's cloud agent on GitHub | Pro or higher, to be safe |
 
    These are from each company's help pages in December 2026, and they change often.
 3. **Connect it to GitHub** and choose `executive-club-martin-county/exec-club-website`. If it says the club has to approve the connection, ask a club admin.
