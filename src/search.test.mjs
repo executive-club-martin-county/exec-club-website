@@ -7,11 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
-const build = (listed) => {
+const build = (listed, people = []) => {
   const src = join(mkdtempSync(join(tmpdir(), 'club-')), 'src');
   cpSync(SRC, src, { recursive: true });
   const path = join(src, 'data/site.json');
   writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), listedInSearch: listed }));
+  const members = join(src, 'data/members.json');
+  const list = JSON.parse(readFileSync(members, 'utf8'));
+  writeFileSync(members, JSON.stringify({ ...list, members: [...list.members, ...people.map((p) => ({ ...list.members[0], ...p }))] }));
   assert.equal(spawnSync(process.execPath, [join(src, 'build.mjs')]).status, 0);
   return (page) => readFileSync(join(src, '../site', page), 'utf8');
 };
@@ -34,7 +37,11 @@ test('not listed: everything stays hidden', () => {
 });
 
 test('member page titles lead with the profession and town people search for', () => {
-  const page = build(true);
-  assert.match(page('members/billy-dean/index.html'), /<title>Electrician in Stuart, FL \| Billy Dean, Specialty Wiring LLC<\/title>/);
-  assert.match(page('members/chuck-geary/index.html'), /<title>Accident attorney in Stuart, FL \| /);
+  // Made-up people, so the test holds whoever joins or leaves.
+  const page = build(true, [
+    { slug: 'jane-doe', name: 'Jane Doe', business: 'Doe Honey', category: 'Beekeeper', searchAs: null, town: 'Stuart' },
+    { slug: 'john-roe', name: 'John Roe', business: 'Roe Law', category: 'Attorney – bees', searchAs: 'Bee attorney', town: 'Jensen Beach' },
+  ]);
+  assert.match(page('members/jane-doe/index.html'), /<title>Beekeeper in Stuart, FL \| Jane Doe, Doe Honey<\/title>/);
+  assert.match(page('members/john-roe/index.html'), /<title>Bee attorney in Jensen Beach, FL \| John Roe, Roe Law<\/title>/);
 });

@@ -18,7 +18,7 @@ If something surprises you, add it here in the same pull request: what you'd exp
 ## Facts
 
 - **"Sounds right" isn't a source.** If the person didn't give you the fact and it isn't on the member's own site, leave it out and say what's missing.
-- **Some facts are in more than one file.** The breakfast time is in three places and the day is in many. The check can't catch two pages that disagree. See [Update club facts](guides/update-club-facts.md).
+- **Some facts are in more than one file.** The breakfast day is in many. Search for the old fact after you change it. See [Update club facts](guides/update-club-facts.md).
 - **One member per profession.** Two people in one seat is a decision for the club, not an edit.
 - **An officer's name in `[square brackets]` is a blank waiting for a name.** Don't fill it from a guess or an old page.
 
@@ -26,6 +26,7 @@ If something surprises you, add it here in the same pull request: what you'd exp
 
 - **`npm run check` stops on any dollar sign, phone number or email address** in page text. That's on purpose. Reword the page; don't change the check.
 - **A failing check is information.** Never delete, skip or loosen a test to get a pass. If you think the check is wrong, say so in the pull request and leave it failing.
+- **A test that fails because a real member, event or article changed is a bad test.** Say so in the pull request, and have a club admin's developer or AI fix the test to use made-up names.
 - **A passing check doesn't mean the facts are right.** Look at the preview.
 
 ## Pages and posts

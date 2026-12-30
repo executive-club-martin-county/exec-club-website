@@ -21,7 +21,8 @@ Open the pull request in GitHub. You don't need to read the code.
 2. **Look for green checks** at the bottom. If one is red, ask the volunteer's AI to fix it. Don't merge.
 3. **Open the preview link** from Cloudflare, on your phone. Look at the page that changed, and at the home page.
 4. **Ask yourself:** Is it true? Did the right person ask for it? Would the member be happy with it?
-5. **Merge:** click **Squash and merge**, then **Confirm**. The site updates in a few minutes.
+5. **Check "When to merge."** Merging publishes right away, so wait if the change starts on a later date.
+6. **Merge:** click **Squash and merge**, then **Confirm**. The site updates in a few minutes.
 
 An AI can walk you through this and check the preview, but the decision is yours. An AI never merges on its own.
 

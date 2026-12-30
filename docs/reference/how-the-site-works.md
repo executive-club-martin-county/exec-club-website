@@ -77,7 +77,7 @@ Plain static HTML, made by one small Node script with no dependencies.
 
 Deep navy and champagne gold on warm ivory, with serif headlines. The club's marlin logo is unchanged; only the empty margin around it was trimmed.
 
-The look is called "first light", because the club meets at 7:30 AM:
+The look is called "first light", because the club meets early:
 
 - **Home page hero:** a sunrise over the water, drawn in CSS with no photos. The marlin in front of the sun is cut from the club's own logo file. The sun rises once when the page loads, and stays still for visitors who ask for reduced motion.
 - **Seating chart:** one ruled cell per profession, with open seats in gold.

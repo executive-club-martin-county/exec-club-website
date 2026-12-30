@@ -5,6 +5,8 @@
 
 **Still missing, or needs a decision:** none
 
+**When to merge:** any time after approval
+
 **Before you ask for a review**
 - [ ] `npm run check` ends with "All checks passed."
 - [ ] I looked at the changed pages in the preview.

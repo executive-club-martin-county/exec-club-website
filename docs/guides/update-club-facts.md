@@ -5,7 +5,6 @@ who: admin
 covers:
 - src/data/club.json
 - src/data/open-professions.json
-- src/assets/js/site.js
 version: 1.0
 checked: 2026-12-30
 ---
@@ -23,12 +22,12 @@ These facts come from the club's leadership, so a club admin has to ask.
 
 **An open profession:** add or remove a row in `src/data/open-professions.json`. `"featured": true` shows it first on the home page. When a member joins or leaves, use their guide instead; it does this for you.
 
-**A new breakfast time.** The time is in more than one place. Change all of them:
+**A new breakfast time:**
 
-1. `meeting` → `time` in `src/data/club.json`
-2. the weekly breakfast's `time` in `src/data/events.json`
-3. the `7 * 60 + 30` in `src/assets/js/site.js` (minutes after midnight), which moves the home page to next week's date once breakfast starts
-4. any article that mentions it: search `src/content/posts` for the old time
+1. Change `meeting` → `time` in `src/data/club.json`.
+2. Change the weekly breakfast's `time` in `src/data/events.json`, which also has the ending time.
+3. Search `src/content/posts` for the old time and change it there too, drafts included.
+4. If it starts later, such as "in January," write "Merge on or after" and the date in the pull request. Changes go live as soon as they're merged.
 
 **A new place:** change everything under `meeting` in `src/data/club.json`, including both map links. Then search `src/content/posts` for the old name.
 
@@ -41,7 +40,7 @@ These facts come from the club's leadership, so a club admin has to ask.
 
 ## Gotchas
 
-- **The build can't tell when a fact is out of date.** Two pages can disagree and every check still passes, so do the search.
+- **The build catches a breakfast time that doesn't match, but no other fact.** Two pages can disagree about anything else and still pass, so do the search.
 - **Officers change every January.** See [Regular upkeep](regular-upkeep.md).
 
 ---

@@ -25,14 +25,14 @@ One command takes them off the list, deletes their page and photo, opens their s
    npm run member -- remove "Jane Doe" --seat "Florist"
    ```
 3. If they wrote articles, the command stops and changes nothing. Ask the admin which they want, then add one of these:
-   - `--articles remove` takes the articles down.
+   - `--articles remove` takes the articles down. If one is a panel page, its video and the other speakers come down too, so moving it is usually better.
    - `--articles another-member-slug` keeps them under that member's name.
 4. Name the branch and pull request neutrally, such as `member-list-update` and "Updated the member list."
 
 ## Check
 
 - They're gone from the directory and the home page.
-- Their seat shows as open.
+- Their seat shows as open on the Membership page. The home page has room for only a few open seats, so it may not be there.
 - Search the change for their name. It should appear only in lines being deleted and in one line of `src/static/_redirects`.
 
 Then remind the admin about the things this repository can't change, if they apply:
@@ -43,7 +43,7 @@ Then remind the admin about the things this repository can't change, if they app
 
 ## Gotchas
 
-- **Their old page may still open for a while.** Cloudflare can keep a deleted page for up to a week. The command adds a forward to the member list, so don't delete that line. It clears itself after 30 days.
+- **Their old page may still open for a while.** Cloudflare can keep a deleted page for up to a week. The command adds a forward to the member list, so don't delete that line. The next time someone runs the command after 30 days, it clears the line.
 - **Don't delete them by hand.** The command changes five things together.
 
 ---
