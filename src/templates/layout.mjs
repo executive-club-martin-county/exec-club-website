@@ -3,10 +3,6 @@
 import { esc } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
-// Two families: Newsreader (headlines, with its optical sizes and italics) and Atkinson Hyperlegible Next (everything else).
-const FONTS =
-  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap';
-
 // Main navigation. Home is the logo link.
 // "Visit a meeting" is the last item and is styled as the header's call to action.
 export const NAV = [
@@ -30,9 +26,12 @@ export function logoImg(u, size = 'header', cls = '', alt = '') {
   return `<img class="${cls}" src="${u(`/assets/img/${file}`)}" width="${w}" height="${h}" alt="${esc(alt)}" decoding="async">`;
 }
 
+// Wraps "10-minute", "W-2" and the like so they never split across two lines. Only touches text, not tags.
+const keepTogether = (html) => html.replace(/\b(W-2|\d+-(?:minute|second))\b(?![^<]*>)/g, '<span class="nb">$1</span>');
+
 export function layout(page, ctx) {
   const { club, u, site, hasPosts } = ctx;
-  const url = site.address + '/' + page.path.replace(/index\.html$/, '');
+  const url = site.address + (page.canonical || '/' + page.path.replace(/index\.html$/, ''));
   const listed = site.listedInSearch && page.path !== '404.html';
   const title = page.title ? `${page.title} | ${club.name}` : `${club.name} | Business referrals in Stuart, FL`;
   const navItems = NAV.filter((n) => hasPosts || n.key !== 'resources').map((n) => {
@@ -60,10 +59,9 @@ ${page.path === '404.html' ? '' : `<link rel="canonical" href="${esc(url)}">\n<m
 <meta property="og:image:alt" content="${esc(club.shareImageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${u('/favicon.svg')}" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="${FONTS}"></noscript>
+<link rel="apple-touch-icon" href="${u('/assets/img/touch-icon.png')}">
+<link rel="preload" href="${u('/assets/fonts/newsreader.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${u('/assets/fonts/atkinson-next.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u('/assets/css/site.css')}">
 <script>document.documentElement.classList.remove('no-js')</script>
 <script src="${u('/assets/js/site.js')}" defer></script>
@@ -85,7 +83,7 @@ ${page.head || ''}
   </div>
 </header>
 <main id="main" tabindex="-1">
-${page.body}
+${keepTogether(page.body)}
 </main>
 <footer class="site-footer">
   <div class="wrap">
@@ -117,6 +115,7 @@ ${page.body}
           <li><a href="${u('/presenters/')}">Presentations</a></li>
           <li><a href="${u('/code-of-conduct/')}">Code of conduct</a></li>
           <li><a href="${u('/contact/')}">Contact the club</a></li>
+          <li><a href="${u('/privacy/')}">Privacy</a></li>
         </ul>
       </div>
     </div>

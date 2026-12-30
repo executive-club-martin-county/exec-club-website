@@ -2,6 +2,8 @@
 import { esc, initials, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
 // Shows the member's photo when members.json has a "photo" (a path under src/assets, e.g. img/members/<slug>.jpg); otherwise their initials.
 export const porthole = (member, group, size = '', u = null) =>
   member.photo && u
@@ -28,7 +30,7 @@ export function pageHero({ eyebrow, title, lede, crumbs = [], u, extra = '' }) {
 }
 
 export function memberCard(member, group, u) {
-  const facts = [member.category, member.town].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
+  const facts = [cap(member.category), member.town].filter(Boolean).map((f) => `<li>${esc(f)}</li>`).join('');
   const search = [member.name, member.business, member.category, member.town, group.name, ...(member.keywords || [])].join(' ');
   const site = member.website
     ? `<a class="btn btn-secondary btn-small" href="${esc(member.website)}" rel="noopener">Visit website<span class="sr-only"> of ${esc(member.business)}</span></a>`
@@ -41,7 +43,7 @@ export function memberCard(member, group, u) {
       <p class="member-biz">${esc(member.business)}</p>
     </div>
   </div>
-  <ul class="member-facts">${facts}${member.title ? `<li>${esc(member.title)}</li>` : ''}</ul>
+  <ul class="member-facts">${facts}</ul>
   <div class="member-actions">
     <a class="btn btn-primary btn-small" href="${u(`/members/${member.slug}/`)}">View page<span class="sr-only"> for ${esc(member.name)}</span></a>
     ${site}
@@ -117,12 +119,12 @@ const status = (detail) =>
 
 /** Inquiry form on a member's landing page. The club receives it and passes it to the member. */
 export function inquiryForm(member) {
-  const who = callName(member.name);
+  const who = callName(member);
   const id = `inq-${member.slug}`;
   return `${formStart('member', `${id}-title`)}
   <input type="hidden" name="member" value="${esc(member.name)}, ${esc(member.business)}">
   <h2 id="${id}-title">Send ${esc(who)} an inquiry</h2>
-  <p class="mb-0">The club passes your message to ${esc(member.name)} at ${esc(member.business.replace(/\.$/, ''))}.</p>
+  <p class="mb-0">The club passes your message to ${esc(member.name)} at ${esc(member.business.replace(/\.$/, ''))}. Please leave out private legal, medical or financial details.</p>
   <div><label for="${id}-name">Your name</label><input id="${id}-name" name="name" autocomplete="name" required></div>
   <div><label for="${id}-email">Email</label><input id="${id}-email" name="email" type="email" autocomplete="email" required></div>
   <div><label for="${id}-phone">Phone <span class="hint">(optional)</span></label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -164,7 +166,7 @@ export function guestForm() {
 
 export function contactForm() {
   return `${formStart('contact', 'contact-title')}
-  <h2 id="contact-title">Contact the club</h2>
+  <h2 id="contact-title">Send a message</h2>
   <div class="two-col">
     <div><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required></div>
     <div><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
@@ -204,7 +206,7 @@ export function seatData(ctx) {
   const data = {
     taken: members.map((m) => ({
       name: m.name,
-      call: callName(m.name),
+      call: callName(m),
       business: m.business,
       category: m.category.charAt(0).toUpperCase() + m.category.slice(1),
       terms: [m.category, ...(m.keywords || [])].join(' '),

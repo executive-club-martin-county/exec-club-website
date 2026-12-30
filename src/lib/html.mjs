@@ -29,7 +29,9 @@ export const initials = (name) =>
     .toUpperCase();
 
 /** Short name for "Send Sergio an inquiry" style copy: first name, or "Dr. Boss". */
-export const callName = (name) =>
+// Pass a member to use their "goesBy" name when there is one, or just a name.
+export const callName = (who) => (typeof who === 'object' ? who.goesBy || firstName(who.name) : firstName(who));
+const firstName = (name) =>
   name.startsWith('Dr. ') ? `Dr. ${name.split(/\s+/).pop()}` : name.split(/\s+/)[0].replace(/,$/, '');
 
 export const sentence = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);

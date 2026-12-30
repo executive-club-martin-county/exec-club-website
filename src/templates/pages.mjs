@@ -13,6 +13,20 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const memberLink = (m, u) => `<a href="${u(`/members/${m.slug}/`)}">${esc(m.name)}</a>`;
 
 /* ---------------- Home ---------------- */
+// Facts for search engines. "<" is escaped so text can never close the script tag.
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+const articleLd = (post, author, { club, site }) =>
+  jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt,
+    ...(post.date ? { datePublished: post.date } : {}),
+    author: { '@type': 'Person', name: author.name, url: `${site.address}/members/${author.slug}/` },
+    publisher: { '@type': 'Organization', name: club.name, logo: `${site.address}/assets/img/club-logo-480.png` },
+    mainEntityOfPage: `${site.address}/blog/${post.slug}/`,
+  });
+
 export function home(ctx) {
   const { club, u, members, posts, open, categories, groupOf, memberContent, site } = ctx;
   const m = club.meeting;
@@ -51,7 +65,7 @@ export function home(ctx) {
     ${slots(memberContent[mm.slug]?.data)}
     <div class="actions">
       <a class="btn btn-gold btn-small" href="${u(`/members/${mm.slug}/`)}">View page<span class="sr-only"> for ${esc(mm.name)}</span></a>
-      <a class="btn btn-ghost-light btn-small" href="${u(`/members/${mm.slug}/#inquiry`)}">Send ${esc(callName(mm.name))} an inquiry</a>
+      <a class="btn btn-ghost-light btn-small" href="${u(`/members/${mm.slug}/#inquiry`)}">Send ${esc(callName(mm))} an inquiry</a>
     </div>
   </div>
 </div>`;
@@ -203,7 +217,7 @@ ${latest.length ? `<section class="section" aria-labelledby="blog-title">
     title: '',
     description: `Stuart's weekly business-referral breakfast club. One member per profession, every ${m.day} at ${m.time} at ${m.venue}. Find a trusted local pro or visit as a guest.`,
     body,
-    head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+    head: jsonLd(ld),
   };
 }
 
@@ -256,14 +270,17 @@ ${pageHero({
   </div>
 </section>
 <section class="section" id="leadership" aria-labelledby="lead-title">
-  <div class="wrap">
-    <div class="section-head">
+  <div class="wrap split">
+    <div>
       <p class="eyebrow">Leadership</p>
       <h2 id="lead-title">Run by its most active members.</h2>
       <p>${esc(L.intro)}</p>
     </div>
+    <div>
     ${named.length ? `<ul class="roles">${named.map((r) => `<li><span class="role">${esc(r.role)}</span>${esc(r.name)}</li>`).join('')}</ul>` : ''}
-    <p class="mt-2 prose">${esc(L.terms)} ${esc(L.qualityReview)}</p>
+      <p>${esc(L.terms)}</p>
+      <p class="mb-0">${esc(L.qualityReview)}</p>
+    </div>
   </div>
 </section>
 <section class="section section-white" aria-labelledby="conduct-title">
@@ -703,10 +720,10 @@ ${pageHero({
 
 /* ---------------- Member landing page (template) ---------------- */
 export function memberPage(member, ctx) {
-  const { u, groupOf, postsByAuthor, memberContent, members, presenters } = ctx;
+  const { club, u, site: siteInfo, groupOf, postsByAuthor, memberContent, members, presenters } = ctx;
   const g = groupOf(member);
   const content = memberContent[member.slug];
-  const who = callName(member.name);
+  const who = callName(member);
   const posts = postsByAuthor[member.slug] || [];
   const talks = presenters.upcoming.filter((p) => p.member === member.slug);
   const peers = members.filter((m) => m.group === member.group && m.slug !== member.slug).slice(0, 3);
@@ -787,8 +804,18 @@ ${peers.length ? `<section class="section section-sand" aria-labelledby="peers-t
     path: `members/${member.slug}/index.html`,
     nav: 'network',
     title: `${member.name}, ${member.business}`,
-    description: `${member.name} of ${member.business}: ${member.category} in ${member.town}, FL. A member of the Executive Club of Martin County. Send ${who} an inquiry.`,
+    description: `${member.name} of ${member.business.replace(/\.$/, '')}: ${member.category} in ${member.town}, FL. A member of the Executive Club of Martin County. Send ${who} an inquiry.`,
     body,
+    head: jsonLd({
+      '@context': 'https://schema.org',
+      '@type': 'LocalBusiness',
+      name: member.business,
+      ...(member.website ? { url: member.website } : {}),
+      ...(member.photo ? { image: `${siteInfo.address}/assets/${member.photo}` } : {}),
+      address: { '@type': 'PostalAddress', addressLocality: member.town, addressRegion: 'FL', addressCountry: 'US' },
+      employee: { '@type': 'Person', name: member.name, ...(member.title ? { jobTitle: member.title } : {}) },
+      memberOf: { '@type': 'Organization', name: club.name, url: `${siteInfo.address}/` },
+    }),
   };
 }
 
@@ -938,7 +965,7 @@ export function panelPage(panel, ctx) {
   const author = membersBySlug[post.author];
   const cat = categoriesBySlug[post.category];
   const when = formatIsoDate(post.date);
-  const who = callName(author.name);
+  const who = callName(author);
   const body = `
 <article class="panel-page">
   <div class="panel-stage">
@@ -986,6 +1013,8 @@ export function panelPage(panel, ctx) {
     title: post.title,
     description: post.excerpt,
     body,
+    canonical: `/blog/${post.slug}/`,
+    head: articleLd(post, author, ctx),
   };
 }
 
@@ -993,7 +1022,7 @@ export function postPage(post, ctx) {
   const { u, membersBySlug, categoriesBySlug, groupOf, posts, panels = [] } = ctx;
   const author = membersBySlug[post.author];
   const cat = categoriesBySlug[post.category];
-  const who = callName(author.name);
+  const who = callName(author);
   const more = posts.filter((p) => p.slug !== post.slug).slice(0, 2);
   const presented = formatIsoDate(post.date);
   const panel = panels.find((item) => item.post === post.slug);
@@ -1042,6 +1071,7 @@ ${more.length ? `<section class="section section-sand" aria-labelledby="more-tit
     title: post.title,
     description: post.excerpt,
     body,
+    head: articleLd(post, author, ctx),
   };
 }
 
@@ -1151,6 +1181,37 @@ ${pageHero({
     nav: '',
     title: 'Contact the club',
     description: 'Contact the Executive Club of Martin County about membership, guest visits, or nonprofit presentations. P.O. Box 2315, Stuart, FL 34995.',
+    body,
+  };
+}
+
+/* ---------------- Privacy ---------------- */
+// Describes what the site actually does. If a form field, email service or outside tool changes, update this page too.
+export function privacy(ctx) {
+  const { u } = ctx;
+  const body = `
+${pageHero({ u, eyebrow: 'Privacy', title: 'What happens to what you send us.', lede: 'The short version: we use it to answer you.' })}
+<section class="section">
+  <div class="wrap prose">
+    <h2>What we collect</h2>
+    <p>Only what you type into a form on this site: your name, email address, message, and anything else you choose to fill in, such as your phone number, business or profession.</p>
+    <h2>Who sees it</h2>
+    <p>Your message is saved in the club's database and emailed to the club members who handle inquiries. If you wrote to a particular member, the club passes your message to that member. If you asked for a guest visit, it's used to plan your visit.</p>
+    <p>Two outside services handle messages for us: Cloudflare, which hosts this site and its database, and Resend, which delivers the emails.</p>
+    <h2>Blocking spam</h2>
+    <p>To stop someone from flooding the forms, the site keeps a scrambled code based on your network address for about an hour. Then it's erased.</p>
+    <h2>Tracking</h2>
+    <p>This site has no ads, no tracking cookies and no visitor analytics. A Google map loads on the <a href="${u('/events/')}">Visit a meeting</a> page only if you tap "Show the map." Links to members' websites, Facebook and LinkedIn go to those sites, which have their own privacy rules.</p>
+    <h2>See or remove what you sent</h2>
+    <p>Use the <a href="${u('/contact/')}">contact form</a> and ask. Please write from the same email address you used before, so we can find it.</p>
+    <p class="muted">Last updated December 30, 2026.</p>
+  </div>
+</section>`;
+  return {
+    path: 'privacy/index.html',
+    nav: '',
+    title: 'Privacy',
+    description: 'What the Executive Club of Martin County website collects through its forms, who sees it, and how to have it removed.',
     body,
   };
 }
