@@ -73,6 +73,7 @@ for (const p of posts) {
   if (p.type && p.type !== 'spotlight') problems.push(`post ${p.slug}: "type" can only be "spotlight" (recaps use "recap: true"; leave it out for an article)`);
 }
 for (const [slug, c] of Object.entries(memberContent)) {
+  if (c.data.sample === false && !c.data.source) problems.push(`content/members/${slug}.md: say where the copy came from in "source" before publishing it`);
   if (c.data.faq && !Array.isArray(c.data.faq)) problems.push(`content/members/${slug}.md: "faq" must be a list of "Question? | Answer" lines`);
   for (const item of c.data.faq || []) if (!String(item).includes('|')) problems.push(`content/members/${slug}.md: FAQ "${item}" needs a "|" between the question and the answer`);
 }
@@ -155,6 +156,7 @@ const jobs = [
   ...postCategories.map((cat) => [`blog/category/${cat.slug}/index.html`, (c) => P.blogCategory(cat, c)]),
   ...livePosts.map((p) => [`blog/${p.slug}/index.html`, (c) => P.postPage(p, c)]),
   ['contact/index.html', (c) => P.contact(c)],
+  ['privacy/index.html', (c) => P.privacy(c)],
   ['404.html', (c) => P.notFound(c), true],
 ];
 
@@ -192,7 +194,8 @@ let headers = readFileSync(join(SRC, 'static/_headers'), 'utf8');
 if (!headers.includes(HIDE)) throw new Error('static/_headers lost its X-Robots-Tag rule');
 if (site.listedInSearch) headers = headers.replace(HIDE, 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n/*\n');
 writeFileSync(join(OUT, '_headers'), headers);
-const pageUrls = written.filter((p) => p !== '404.html').map((p) => `${site.address}/${p.replace(/index\.html$/, '')}`);
+// Panel pages repeat their article, so only the article is listed.
+const pageUrls = written.filter((p) => p !== '404.html' && !p.startsWith('panels/')).map((p) => `${site.address}/${p.replace(/index\.html$/, '')}`);
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map((x) => `  <url><loc>${x}</loc></url>`).join('\n')}\n</urlset>\n`);
 // Crawlers must be able to open pages to see noindex, so nothing is blocked here either way.
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${site.listedInSearch ? `\nSitemap: ${site.address}/sitemap.xml\n` : ''}`);

@@ -3,7 +3,7 @@ name: site-maintenance
 description: Make routine edits to the Executive Club of Martin County website (add or update a member, a member page, a resource center post, the presenter schedule, meeting facts, open professions, or events), check the build, and open a pull request for an admin to approve. Use for any change a club volunteer asks for.
 ---
 
-**Version:** 1.2
+**Version:** 1.3
 **Last updated:** 2026-12-30
 
 # Site maintenance
@@ -32,6 +32,8 @@ In `src/data/members.json`, copy an existing member object and edit it:
 | `website`, `websiteLabel` | full URL and a short label, or `null` for both |
 | `websiteNote` | optional note shown under the link |
 | `keywords` | optional search words, never shown, e.g. `["cpa", "taxes"]` |
+| `goesBy` | optional everyday first name for buttons, e.g. `Chuck` for Charles Heath |
+| `photo` | optional, e.g. `img/members/jane-doe.jpg`. Use a square photo the member gave you or one captioned with their name on their own business site. Never guess who someone is from a picture. |
 
 The member automatically gets a directory card, a landing page with an inquiry form, a home-page seat and spotlight, and an entry in the "Is my seat open?" checker. If their profession is on `src/data/open-professions.json`, remove it from that list.
 
@@ -54,7 +56,7 @@ faq:
 Two or three short paragraphs about the business, in the member's words.
 ```
 
-Leave a field empty to hide its section. While `sample` is `true`, none of this shows on the site. Set `sample: false` only when the copy came from the member. Each FAQ line needs a `|` between the question and the answer.
+Leave a field empty to hide its section. While `sample` is `true`, none of this shows on the site. Set `sample: false` only when the copy came from the member or restates facts from their own website, and name that in `source`. Check a person's real title before writing one: a law firm's member may not be an attorney. Each FAQ line needs a `|` between the question and the answer.
 
 ### Add a resource center post
 
@@ -120,3 +122,4 @@ Commit, push the branch and open a pull request. In the description, write one o
 | 1.0 | 2026-12-01 | Major | Created: routine-edit recipes, the build check and the pull-request handoff. |
 | 1.1 | 2026-12-12 | Minor | Added the events recipe: edit `src/data/events.json`, then build. |
 | 1.2 | 2026-12-30 | Minor | Missing facts are left empty and hidden instead of shown as placeholders. |
+| 1.3 | 2026-12-30 | Minor | Added `goesBy`, `photo` and `source`, and a reminder to check titles. |

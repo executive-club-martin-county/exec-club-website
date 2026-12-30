@@ -1,15 +1,15 @@
 ---
-sample: true
+sample: false
+source: martin-funeral.com, December 30, 2026
 tagline:
 promotion:
 services:
 - Funeral services
 - Cremation
-- Memorial gatherings
 - Planning ahead
+- Veteran services
+- Grief support
 ---
-Martin Funeral Home & Crematory supports Martin County families through some of the hardest days they will have, and helps others plan ahead so those days ask a little less of the people they love.
+Martin Funeral Home & Crematory is locally and family owned, with chapels in Stuart and St. Lucie. Families can call at any hour, any day.
 
-Families come for a calm place to make decisions, plain explanations of the options, and time to decide without pressure.
-
-A good referral for Susan: a family that has started talking about planning ahead, or anyone who has been asked to handle arrangements and doesn't know where to begin.
+Susan King is an owner and a licensed funeral director. The staff helps with everything from planning ahead to care after the service, and is experienced with many faiths and customs.
