@@ -48,7 +48,7 @@ Publishing is an admin decision. Nothing in this repository publishes on its own
 
 ## Video
 
-Cloudflare Pages accepts files up to 25 MB. The panel video is a 720p copy in `src/assets/video/`; the full-size master stays with Bridge Ninja. Keep new videos under that limit or host them elsewhere.
+Don't store videos in this repository. Cloudflare Pages sends a file whole, and iPhones need video sent in pieces, so it may not play. The panel video is in Cloudflare R2 storage on Bridge Ninja's account for now; it should move to the club's own storage at handover.
 
 ## Stack and why
 
@@ -57,7 +57,7 @@ Cloudflare Pages accepts files up to 25 MB. The panel video is a 720p copy in `s
 - **Data in plain files.** Club facts, members, open professions, presenters and categories are JSON. Posts and member page copy are markdown. An AI or a careful person can edit them without touching the design.
 - **No dependencies on purpose.** No `node_modules`, no framework upgrades to own, and nothing to patch. If the site ever outgrows this, the templates port to a site generator such as Eleventy almost line for line, and the data files stay as they are.
 - **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request, forms and the pen stroke on the home page menu. Every page reads fine without JavaScript.
-- **External requests:** none on load. The two fonts (Newsreader for headlines, Atkinson Hyperlegible Next for everything else, both under the SIL Open Font License) are stored in `src/assets/fonts/`. Google Maps loads only when a visitor taps "Show the map."
+- **External requests:** none on load, except on the panel pages, where the video comes from Cloudflare R2. The two fonts (Newsreader for headlines, Atkinson Hyperlegible Next for everything else, both under the SIL Open Font License) are stored in `src/assets/fonts/`. Google Maps loads only when a visitor taps "Show the map."
 
 ## Look
 
@@ -113,4 +113,4 @@ migrations/          the form database table
 | 2.5 | 2026-12-15 | Minor | Homepage pink demo stays on until Chief turns it off. No timer. |
 | 2.6 | 2026-12-30 | Minor | Forms save each entry in the club's Cloudflare database and email the club. |
 | 3.0 | 2026-12-30 | Major | Launch-ready: Preview labels, placeholders, sample posts, the comparison page and the pink demo are gone. Added the club's address, sitemap, link-preview image and one search setting. |
-| 3.1 | 2026-12-30 | Minor | Fonts and the panel video are stored on the site; added a privacy page and search markup for members and articles. |
+| 3.1 | 2026-12-30 | Minor | Fonts are stored on the site; added a privacy page and search markup for members and articles. |

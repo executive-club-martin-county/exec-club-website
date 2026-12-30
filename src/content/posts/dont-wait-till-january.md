@@ -9,7 +9,7 @@ recap: true
 excerpt: Four Executive Club members, covering taxes, payroll, retirement and estate planning, took questions at the December 9 breakfast panel. Here is what they said to do before the year ends.
 ---
 <video controls playsinline preload="metadata" poster="/assets/img/dont-wait-till-january-poster.jpg" style="width:100%;height:auto">
-<source src="/assets/video/dont-wait-till-january.mp4" type="video/mp4">
+<source src="https://pub-d835dd6cf8ab4206b0522758174dfb05.r2.dev/Exec-Club-Dont-Wait-Till-January-Video-DRAFT-v4.mp4" type="video/mp4">
 Your browser can't play this video.
 </video>
 
