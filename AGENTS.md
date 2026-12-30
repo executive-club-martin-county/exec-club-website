@@ -1,6 +1,6 @@
 # Executive Club of Martin County website: instructions for AI assistants
 
-**Version:** 1.6
+**Version:** 1.7
 **Last updated:** 2026-12-30
 
 This repository is the club's website. This file is the one set of instructions for every AI tool that edits it: Codex reads it directly, and Claude Code reads it through `CLAUDE.md`. Don't copy these rules anywhere else; point to this file.
@@ -32,7 +32,7 @@ To add or remove a member, follow `MEMBERS.md`. Never write why a member left, a
 
 ## Finish every change
 
-1. Run `node src/build.mjs`. It must end with "Checks passed". Fix what it reports; never weaken a check to get a pass.
+1. Run `node src/build.mjs`. It must end with "Checks passed". Fix what it reports; never weaken a check to get a pass. To check the club's real web address from the outside, run `npm run live-check`. It only reads.
 2. Commit with a plain-English message, push the branch and open a pull request that says what changed and why in a sentence or two.
 3. Tell the volunteer the change is ready for review, give them the Cloudflare preview link from the pull request, and say that a club admin approves it before it goes live.
 
@@ -47,3 +47,4 @@ To add or remove a member, follow `MEMBERS.md`. Never write why a member left, a
 | 1.4 | 2026-12-30 | Minor | Member copy may restate facts from the member's own website, with the source named. |
 | 1.5 | 2026-12-30 | Minor | Pointed member changes to `MEMBERS.md`, and kept the reasons out of the public repository. |
 | 1.6 | 2026-12-30 | Minor | Search listing is on, with the club's approval. |
+| 1.7 | 2026-12-30 | Minor | Added `npm run live-check`. |

@@ -714,6 +714,7 @@ ${pageHero({
     path: 'members/index.html',
     nav: 'network',
     title: 'The Executive Network: member directory',
+    searchTitle: `Local professionals in Martin County, FL | ${ctx.club.name}`,
     description: 'Discover trusted local professionals in Martin County: payroll, accounting, legal, home services, real estate, insurance, health, and more. One member per profession.',
     body,
   };
@@ -805,6 +806,7 @@ ${peers.length ? `<section class="section section-sand" aria-labelledby="peers-t
     path: `members/${member.slug}/index.html`,
     nav: 'network',
     title: `${member.name}, ${member.business}`,
+    searchTitle: `${cap(member.searchAs || member.category)} in ${member.town}, FL | ${member.name}, ${member.business}`,
     description: `${member.name} of ${member.business.replace(/\.$/, '')}: ${member.category} in ${member.town}, FL. A member of the Executive Club of Martin County. Send ${who} an inquiry.`,
     body,
     head: jsonLd({
