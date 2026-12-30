@@ -88,20 +88,6 @@
       "keywords": ["lawyer", "attorney", "accident", "injury", "personal injury"]
     },
     {
-      "slug": "patrick-mcbride",
-      "photo": "img/members/patrick-mcbride.jpg",
-      "name": "Patrick McBride",
-      "business": "McBride Legal Group, P.A.",
-      "category": "Family law firm",
-      "group": "legal",
-      "title": "Chief Executive Officer",
-      "town": "Stuart",
-      "website": "https://mcbridelegalgroup.com",
-      "websiteLabel": "mcbridelegalgroup.com",
-      "websiteNote": null,
-      "keywords": ["lawyer", "attorney", "family law", "divorce"]
-    },
-    {
       "slug": "kristi-pitts",
       "photo": "img/members/kristi-pitts.jpg",
       "name": "Kristi Pitts, Esq.",

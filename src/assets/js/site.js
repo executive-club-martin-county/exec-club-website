@@ -55,6 +55,15 @@
     }
   });
 
+  /* Homepage: put the date on the next breakfast. Uses Stuart's time, and moves on once today's 7:30 breakfast has started. */
+  qsa('[data-next-breakfast]').forEach(function (el) {
+    var d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+    if (isNaN(d)) return; // keeps the plain "Wednesday"
+    var started = d.getHours() * 60 + d.getMinutes() >= 7 * 60 + 30;
+    d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7 || (started ? 7 : 0)));
+    el.textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  });
+
   /* 2c. Map on request: Google Maps (and its cookies) load only when someone asks for the map. */
   qsa('[data-map-load]').forEach(function (btn) {
     btn.addEventListener('click', function () {

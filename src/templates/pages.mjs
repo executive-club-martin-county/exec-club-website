@@ -100,7 +100,7 @@ export function home(ctx) {
   <div class="hero-water">
     <div class="glitter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="wrap hero-credits">
-      <p class="credit"><span class="credit-label">Next breakfast</span><span class="credit-main">This ${esc(m.day)}, ${esc(m.time)}</span>Guests are welcome. <a href="${u('/events/#guest')}">Request a guest visit</a></p>
+      <p class="credit"><span class="credit-label">Next breakfast</span><span class="credit-main"><span data-next-breakfast>${esc(m.day)}</span>, ${esc(m.time)}</span>Guests are welcome. <a href="${u('/events/#guest')}">Request a guest visit</a></p>
       <p class="credit"><span class="credit-label">Where</span><span class="credit-main">${esc(m.venue)}</span>${esc(m.street)}, ${esc(m.city)}. <a href="${esc(m.mapsUrl)}" rel="noopener">Get directions</a></p>
     </div>
   </div>
