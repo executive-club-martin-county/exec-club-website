@@ -960,6 +960,10 @@ function withoutVideo(html) {
   return html.replace(/<video\b[\s\S]*?<\/video>\s*/, '');
 }
 
+// A post's "note" (such as "not tax advice") shows right after its video, or first when there's no video.
+const noteBox = (post) => (post.note ? `<p class="callout post-note"><strong>Please note:</strong> ${esc(post.note)}</p>` : '');
+const withNote = (post) => (post.html.includes('</video>') ? post.html.replace('</video>', () => `</video>${noteBox(post)}`) : noteBox(post) + post.html);
+
 export function panelPage(panel, ctx) {
   const { u, postsBySlug, membersBySlug, categoriesBySlug, groupOf } = ctx;
   const post = postsBySlug[panel.post];
@@ -995,6 +999,7 @@ export function panelPage(panel, ctx) {
     <div class="wrap">
       <div class="prose post-body">
         <h2 class="sr-only">The article</h2>
+        ${noteBox(post)}
         ${withoutVideo(post.html)}
         <aside class="author-card" aria-label="About the author">
           ${porthole(author, groupOf(author), '', u)}
@@ -1047,7 +1052,7 @@ export function postPage(post, ctx) {
   <div class="section">
     <div class="wrap">
       <div class="prose post-body">
-        ${post.html}
+        ${withNote(post)}
         <aside class="author-card" aria-label="About the author">
           ${porthole(author, groupOf(author), '', u)}
           <div>
