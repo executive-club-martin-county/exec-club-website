@@ -33,7 +33,7 @@ export function layout(page, ctx) {
   const { club, u, site, hasPosts } = ctx;
   const url = site.address + (page.canonical || '/' + page.path.replace(/index\.html$/, ''));
   const listed = site.listedInSearch && page.path !== '404.html';
-  const title = page.title ? `${page.title} | ${club.name}` : `${club.name} | Business referrals in Stuart, FL`;
+  const title = page.searchTitle || (page.title ? `${page.title} | ${club.name}` : `${club.name} | Business referrals in Stuart, FL`);
   const navItems = NAV.filter((n) => hasPosts || n.key !== 'resources').map((n) => {
     const current = page.nav === n.key ? ' aria-current="page"' : '';
     return n.cta

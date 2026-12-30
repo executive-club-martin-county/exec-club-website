@@ -32,3 +32,9 @@ test('not listed: everything stays hidden', () => {
   assert.deepEqual(hidden(page('_headers')), ['/*']);
   assert.match(page('index.html'), /noindex/);
 });
+
+test('member page titles lead with the profession and town people search for', () => {
+  const page = build(true);
+  assert.match(page('members/billy-dean/index.html'), /<title>Electrician in Stuart, FL \| Billy Dean, Specialty Wiring LLC<\/title>/);
+  assert.match(page('members/chuck-geary/index.html'), /<title>Accident attorney in Stuart, FL \| /);
+});
