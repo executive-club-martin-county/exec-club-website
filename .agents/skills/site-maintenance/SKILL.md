@@ -1,9 +1,9 @@
 ---
 name: site-maintenance
-description: Make routine edits to the Executive Club of Martin County website (add or update a member, a member page, a resource center post, the presenter schedule, meeting facts, open professions, or events), check the build, and open a pull request for an admin to approve. Use for any change a club volunteer asks for.
+description: Make routine edits to the Executive Club of Martin County website (add, update or remove a member, a member page, a resource center post, the presenter schedule, meeting facts, open professions, or events), check the build, and open a pull request for an admin to approve. Use for any change a club volunteer asks for.
 ---
 
-**Version:** 1.3
+**Version:** 1.4
 **Last updated:** 2026-12-30
 
 # Site maintenance
@@ -14,13 +14,15 @@ The rules in `AGENTS.md` apply to every step. This file says where each kind of 
 
 Restate the change in one sentence. If a fact is missing (a website link, a date, a tagline), ask the volunteer once. If they don't have it, leave the field empty rather than guessing. The site hides what's missing.
 
-Ask a club admin instead of doing it yourself when the request is: a new page or section, a design or color change, changing `listedInSearch`, anything about money, removing a member, or anything that names a person who isn't a member.
+Ask a club admin instead of doing it yourself when the request is: a new page or section, a design or color change, changing `listedInSearch`, anything about money, or anything that names a person who isn't a member.
 
 ## 2. Make the change
 
-### Add a member
+### Add or remove a member
 
-In `src/data/members.json`, copy an existing member object and edit it:
+Read `MEMBERS.md` and use its commands. They change the list, the page, the photo and the open seat together. Remove a member only when a club admin asks, and never write the reason anywhere in the repository, including the branch name, commit and pull request.
+
+The commands fill in these fields in `src/data/members.json`. To change one later, edit it there:
 
 | Field | What it is |
 |---|---|
@@ -35,7 +37,7 @@ In `src/data/members.json`, copy an existing member object and edit it:
 | `goesBy` | optional everyday first name for buttons, e.g. `Chuck` for Charles Heath |
 | `photo` | optional, e.g. `img/members/jane-doe.jpg`. Use a square photo the member gave you or one captioned with their name on their own business site. Never guess who someone is from a picture. |
 
-The member automatically gets a directory card, a landing page with an inquiry form, a home-page seat and spotlight, and an entry in the "Is my seat open?" checker. If their profession is on `src/data/open-professions.json`, remove it from that list.
+The member automatically gets a directory card, a landing page with an inquiry form, a home-page seat and spotlight, and an entry in the "Is my seat open?" checker.
 
 ### Fill in or update a member's page
 
@@ -89,7 +91,7 @@ Edit `src/data/presenters.json`. Each row has `when`, `type` (`member` or `nonpr
 ### Meeting facts, leadership, open professions
 
 - Meeting day, time, venue, mailing address, mission, leadership names and the code of conduct are in `src/data/club.json`.
-- Open professions are in `src/data/open-professions.json`.
+- Open professions are in `src/data/open-professions.json`. Set `featured` to `true` to show one first on the home page.
 
 ### Events
 
@@ -123,3 +125,4 @@ Commit, push the branch and open a pull request. In the description, write one o
 | 1.1 | 2026-12-12 | Minor | Added the events recipe: edit `src/data/events.json`, then build. |
 | 1.2 | 2026-12-30 | Minor | Missing facts are left empty and hidden instead of shown as placeholders. |
 | 1.3 | 2026-12-30 | Minor | Added `goesBy`, `photo` and `source`, and a reminder to check titles. |
+| 1.4 | 2026-12-30 | Minor | Adding or removing a member is one command that also updates the open seat; the steps are in `MEMBERS.md`. |

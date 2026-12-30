@@ -1,4 +1,4 @@
-**Version:** 3.1
+**Version:** 3.3
 **Last updated:** 2026-12-30
 
 # Executive Club of Martin County: website
@@ -7,7 +7,7 @@ A static, mobile-first site for the Executive Club of Martin County: home, **The
 
 **Unfinished copy never shows.** Posts and member copy marked `sample: true` are left out, and so is anything still in `[square brackets]`. A section appears once it has real content.
 
-**Search engines are asked not to list the site** until `listedInSearch` in `src/data/site.json` is `true`. That is a launch decision for the club's leadership. Turn it on after the club's address points here. The `pages.dev` address stays out of search either way.
+**Search engines may list the site at the club's own address.** The club approved that on December 30, 2026, so it takes effect as soon as the address points here. The `pages.dev` addresses stay out of search. Setting `listedInSearch` in `src/data/site.json` to `false` hides everything again.
 
 The three forms (member inquiry, guest visit, contact) save each entry and email the club; see "Forms" in `ONBOARDING.md`.
 
@@ -23,6 +23,7 @@ Volunteers change the site by asking an AI (Codex in ChatGPT, or Claude Code), w
 - `AGENTS.md`: the rules every AI follows. `CLAUDE.md` imports it, so Codex and Claude Code read the same file.
 - `.agents/skills/site-maintenance/SKILL.md`: how to add or update a member, a member page, a post, the presenter schedule, the club's facts, and events. `.claude/skills` links to the same folder. If a copy of this folder loses that link, recreate it with `ln -s ../.agents/skills .claude/skills`.
 - Events are a list in `src/data/events.json`. The Events page shows that list in order. A weekly event sets `weekly` to a day name; a one-day event sets `date` to `YYYY-MM-DD`. Leave off any detail the club has not supplied.
+- `MEMBERS.md`: one page on adding and removing members.
 - `ONBOARDING.md`: for club admins. It covers who owns what, adding a volunteer, and how a change goes from request to preview to live.
 
 A person can follow the same skill file by hand. Edit the data, then run the build.
@@ -44,7 +45,7 @@ Publishing is an admin decision. Nothing in this repository publishes on its own
 - **From this repository (how the site runs):** Cloudflare Pages is connected to the repository, with build command `npm run build` and output directory `site`. Every pull request gets its own preview link, and merging to `main` publishes.
 - **Direct upload (no Git):** run the build, then upload the `site/` folder in Cloudflare → Workers & Pages → Create → Pages → Upload assets.
 
-`site/_headers` adds `X-Robots-Tag: noindex` to every response as a second lock while the site isn't listed. The build also writes `sitemap.xml` and `robots.txt`. `site/_redirects` sends the old site's `/our-members` and `/event-calendar` links to the new pages, and adds the short addresses `/network`, `/visit` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
+`site/_headers` adds `X-Robots-Tag: noindex` to the `pages.dev` addresses, or to every response if the site is set to stay hidden. The build also writes `sitemap.xml` and `robots.txt`. `site/_redirects` sends the old site's `/our-members` and `/event-calendar` links to the new pages, and adds the short addresses `/network`, `/visit` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
 
 ## Video
 
@@ -86,11 +87,13 @@ These three pieces are planned only. The workflows are still being worked out, a
 ```
 README.md            this file
 AGENTS.md            rules for every AI that edits the site (CLAUDE.md imports it)
+MEMBERS.md           add or remove a member
 ONBOARDING.md        for club admins: ownership, volunteers, approvals
 .agents/skills/      site-maintenance skill (.claude/skills links here)
 package.json         npm run build / npm run serve (no dependencies)
 site/                the built site (generated; deploy this folder)
 src/build.mjs        the build plus its checks
+src/member.mjs       npm run member: adds or removes a member in one step
 src/data/            club, members, categories, open professions, presenters, events, site address and search setting
 src/content/         posts/*.md and members/*.md
 src/templates/       layout, pages, components, icons
@@ -114,3 +117,5 @@ migrations/          the form database table
 | 2.6 | 2026-12-30 | Minor | Forms save each entry in the club's Cloudflare database and email the club. |
 | 3.0 | 2026-12-30 | Major | Launch-ready: Preview labels, placeholders, sample posts, the comparison page and the pink demo are gone. Added the club's address, sitemap, link-preview image and one search setting. |
 | 3.1 | 2026-12-30 | Minor | Fonts are stored on the site; added a privacy page and search markup for members and articles. |
+| 3.2 | 2026-12-30 | Minor | Added `MEMBERS.md` and the member command. |
+| 3.3 | 2026-12-30 | Minor | Search listing is on for the club's own address, as the club approved. |

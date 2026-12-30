@@ -222,7 +222,7 @@
       var q = norm(input.value);
       if (q.length < 2) { out.innerHTML = ''; return; }
       var taken = data.taken.filter(function (t) { return norm(t.terms).indexOf(q) !== -1; });
-      var open = data.open.filter(function (o) { return norm(o.name).indexOf(q) !== -1; });
+      var open = data.open.filter(function (o) { return norm(o.terms).indexOf(q) !== -1; });
       var html = '';
       if (taken.length === 1) {
         var t = taken[0];
@@ -240,6 +240,10 @@
       } else {
         html = '<div class="res res-unknown"><strong>Not on our list yet.</strong>' +
           'That doesn’t mean no. <a href="' + data.contactHref + '">Ask us about membership</a> and the club will check.</div>';
+      }
+      if (taken.length && open.length) {
+        html += '<div class="res res-open mt-1"><strong>' + esc(open[0].name) + ' looks open.</strong>' +
+          '<a href="' + data.guestHref + '">Request a guest visit</a> to start.</div>';
       }
       out.innerHTML = html;
     };

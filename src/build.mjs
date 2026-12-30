@@ -65,6 +65,7 @@ for (const m of members) {
   seen.add(m.slug);
   if (!categoriesBySlug[m.group] || categoriesBySlug[m.group].blogOnly) problems.push(`members.json: ${m.name} has unknown group "${m.group}"`);
 }
+for (const [, slug] of readFileSync(join(SRC, 'static/_redirects'), 'utf8').matchAll(/^\/members\/([a-z0-9-]+)\//gm)) if (membersBySlug[slug]) problems.push(`static/_redirects sends ${slug}'s page to the member list; remove that line`);
 for (const slug of Object.keys(memberContent)) if (!membersBySlug[slug]) problems.push(`content/members/${slug}.md has no matching member in members.json`);
 for (const p of posts) {
   for (const f of ['title', 'category', 'author', 'excerpt']) if (!p[f]) problems.push(`post ${p.slug}: missing "${f}"`);

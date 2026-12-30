@@ -7,3 +7,5 @@
 /network          /members/   302
 /visit            /events/    302
 /resources        /blog/      302
+# Removed 2026-12-30
+/members/patrick-mcbride/*  /members/  302
