@@ -1,6 +1,6 @@
-/* Executive Club of Martin County preview: small progressive enhancements.
-   Every page works without this file; it adds the menu toggle, directory filter,
-   member spotlight, seat checker, share button, and the "This is a preview" form behavior. */
+/* Executive Club of Martin County: small progressive enhancements.
+   Mobile menu, guest-date list, forms, directory filter, member spotlight, seat checker, share button,
+   and hiding one-time events once they're over. */
 (function () {
   'use strict';
   var doc = document;
@@ -34,6 +34,11 @@
       if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { toggle.click(); toggle.focus(); }
     });
   }
+
+  /* 2a. Hide a one-time event the day after it happens, even if nobody has rebuilt the site. */
+  var now = new Date();
+  var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  qsa('[data-until]').forEach(function (el) { if (el.getAttribute('data-until') < today) el.hidden = true; });
 
   /* 2b. Guest visit form: offer the next six Wednesdays (the club meets every Wednesday). */
   qsa('select[data-wednesdays]').forEach(function (select) {
@@ -221,7 +226,7 @@
           '</ul></div>';
       } else if (open.length) {
         html = '<div class="res res-open"><strong>' + esc(open[0].name) + ' looks open.</strong>' +
-          'It’s on the open-professions list (to be confirmed by the club). ' +
+          'It’s on our open-professions list. ' +
           '<a href="' + data.guestHref + '">Request a guest visit</a> to start.</div>';
       } else {
         html = '<div class="res res-unknown"><strong>Not on our list yet.</strong>' +

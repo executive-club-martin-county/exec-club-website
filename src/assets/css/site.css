@@ -1,7 +1,7 @@
 /* Executive Club of Martin County: preview styles.
    Palette: deep navy #102536 and champagne gold #C5AA73 on warm ivory #F7F5EF,
    following Sergio Nativi's proposed direction. The club's marlin logo is unchanged.
-   Look: "first light". The home page opens on a sunrise over the water (the club meets at 7:45 AM),
+   Look: "first light". The home page opens on a sunrise over the water (the club meets at 7:30 AM),
    and the club's printed pieces carry the rest: a seating chart and a breakfast menu.
    Two typefaces: Newsreader for headlines, Atkinson Hyperlegible Next for everything else.
    Gold fails AA as text on light backgrounds, so gold text on light uses --gold-700 (5.3:1 on ivory).
@@ -95,7 +95,7 @@ a:hover { color: var(--gold-700); }
 .on-dark .muted, .on-dark .crumbs { color: var(--on-dark-muted); }
 .on-dark .crumbs li + li::before { color: var(--on-dark-muted); }
 .on-dark .eyebrow { color: var(--gold-300); }
-.on-dark .tag:not(.tag-sample) { background: rgba(197, 170, 115, 0.18); color: var(--gold-200); }
+.on-dark .tag { background: rgba(197, 170, 115, 0.18); color: var(--gold-200); }
 :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 3px; }
 ul, ol { padding-left: 1.25em; }
 strong { font-weight: 700; }
@@ -121,43 +121,12 @@ hr { border: 0; border-top: 1px solid var(--sand-300); margin: 2rem 0; }
 }
 
 /* ---------- Preview marker + placeholders ---------- */
-.preview-bar { background: var(--navy-950); color: #fff; font-size: 0.875rem; line-height: 1.4; }
-.preview-bar .wrap { display: flex; gap: 0.6rem; align-items: center; padding-top: 0.5rem; padding-bottom: 0.5rem; flex-wrap: wrap; }
-.preview-bar a { color: #fff; font-weight: 700; }
-.preview-bar a:hover { color: var(--gold-200); }
-.badge-preview {
-  display: inline-flex; align-items: center; gap: 0.4em;
-  background: var(--gold); color: var(--ink); font-weight: 700;
-  border-radius: 3px; padding: 0.1em 0.6em; font-size: 0.8125rem;
-}
-.badge-preview::before { content: ""; width: 0.45em; height: 0.45em; border-radius: 50%; background: var(--coral-700); }
-.preview-bar .long { display: none; }
-@media (min-width: 720px) { .preview-bar .long { display: inline; } }
-
-.ph {
-  background: var(--gold-100);
-  border-bottom: 2px dashed var(--gold-700);
-  color: var(--ink);
-  padding: 0 0.2em;
-  border-radius: 2px;
-  font-style: normal;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
 .tag {
   display: inline-block; font-size: 0.8125rem; font-weight: 700; line-height: 1.3;
   padding: 0.18em 0.6em; border-radius: 3px; background: var(--navy-100); color: var(--navy-900);
   text-decoration: none;
 }
-.tag-sample { background: var(--coral-100); color: var(--coral-700); }
 .tag-sea { background: var(--sea-100); color: var(--sea); }
-.sample-note {
-  display: flex; gap: 0.6rem; align-items: flex-start;
-  background: var(--coral-100); color: var(--ink);
-  border-left: 3px solid var(--coral);
-  padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.95rem; margin: 0 0 1.5rem;
-}
-.sample-note strong { color: var(--coral-700); }
 
 /* ---------- Header ---------- */
 .site-header {
@@ -476,6 +445,14 @@ a.seat:hover .seat-who, a.seat:focus-visible .seat-who { color: var(--gold-200);
 .post-byline strong { color: var(--ink); }
 .post-card .post-tags a { position: relative; z-index: 1; }
 /* Home: the three latest posts as plain columns divided by rules, not boxes. */
+.steps-plain li::before { display: none; }
+@media (min-width: 1000px) { .steps-plain { grid-template-columns: repeat(5, 1fr); } }
+.feature-post { display: grid; gap: 1.5rem; align-items: center; border-top: 2px solid var(--navy-900); padding-top: 1.75rem; }
+@media (min-width: 860px) { .feature-post { grid-template-columns: 1.15fr 1fr; gap: 2.5rem; } }
+.feature-post h3 { font-size: clamp(1.7rem, 1.4vw + 1.2rem, 2.3rem); font-weight: 400; letter-spacing: -0.015em; }
+.feature-post h3 a { color: inherit; text-decoration: none; }
+.feature-post h3 a:hover { text-decoration: underline; }
+.feature-pic img { display: block; width: 100%; height: auto; border: 1px solid var(--sand-300); }
 .home-posts { border-top: 2px solid var(--navy-900); gap: 0; }
 .home-posts .post-card { background: none; border: 0; border-radius: 0; padding: 1.5rem 0 0.25rem; }
 .home-posts .post-card h3 { font-size: clamp(1.5rem, 1vw + 1.2rem, 1.85rem); font-weight: 400; letter-spacing: -0.015em; }
@@ -649,14 +626,6 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 }
 
 /* Before / after */
-.ba { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
-.ba li { display: grid; gap: 0; border: 1px solid var(--sand-300); background: var(--paper); }
-@media (min-width: 760px) { .ba li { grid-template-columns: 1fr 1fr; } }
-.ba .today, .ba .new { padding: 1rem 1.2rem; }
-.ba .today { background: #f1eee8; color: #3b4350; }
-.ba .label { display: block; font-size: 0.8125rem; font-weight: 700; margin-bottom: 0.25rem; }
-.ba .today .label { color: var(--gray-700); }
-.ba .new .label { color: var(--sea); }
 
 /* Map */
 .map-card { border: 1px solid var(--sand-300); background: var(--paper); }
@@ -684,8 +653,6 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 .member-head h1 { font-size: clamp(2.4rem, 3.8vw + 1rem, 3.8rem); margin: 0.3rem 0 0.25rem; }
 .member-head .biz { font-size: 1.25rem; font-weight: 700; color: #2c3d52; margin: 0 0 0.5rem; }
 .on-dark .biz { color: #fff; }
-.photo-note { display: block; text-align: center; font-size: 0.8rem; color: var(--gray-700); margin-top: 0.9rem; }
-.on-dark .photo-note { color: var(--on-dark-muted); }
 .tagline-slot { font-family: var(--font-display); font-size: 1.45rem; font-weight: 400; font-style: italic; color: var(--navy-900); margin: 0.75rem 0 0; }
 .on-dark .tagline-slot { color: var(--gold-200); }
 .promo {
@@ -823,5 +790,5 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .site-header, .preview-bar, .site-footer, .form-card { display: none; }
+  .site-header, .site-footer, .form-card { display: none; }
 }

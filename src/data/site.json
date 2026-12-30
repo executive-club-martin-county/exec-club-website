@@ -1,0 +1,5 @@
+{
+  "_how_to_edit": "address is the club's public web address, used for search engines and link previews. listedInSearch false asks Google and others not to list the site. Turn it on only when a club admin asks, after the address works.",
+  "address": "https://www.executiveclubmartincounty.com",
+  "listedInSearch": false
+}

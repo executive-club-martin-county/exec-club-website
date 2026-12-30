@@ -49,7 +49,7 @@ export function describeEvent(event) {
   if (hasWeekly) {
     if (typeof event.weekly !== 'string' || !WEEKDAYS.includes(event.weekly)) return null;
     const when = `Every ${event.weekly}`;
-    return { title, time, when, kicker: 'Every week', headline: when, weekly: true, place };
+    return { title, time, when, kicker: 'Every week', headline: when, weekly: true, date: '', place };
   }
 
   const parts = dateParts(event.date);
@@ -61,6 +61,7 @@ export function describeEvent(event) {
     kicker: parts.weekday,
     headline: `${parts.month} ${parts.day}, ${parts.year}`,
     weekly: false,
+    date: event.date,
     place,
   };
 }

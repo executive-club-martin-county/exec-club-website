@@ -2,6 +2,7 @@
 /our-members      /members/   301
 /event-calendar   /calendar/  301
 /blog/category    /blog/      302
+/f/*              /blog/      302
 # Short addresses for the new section names.
 /network          /members/   302
 /visit            /events/    302

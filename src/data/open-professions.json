@@ -1,6 +1,5 @@
 {
-  "_source": "content/CURRENT-SITE.md, open professions as listed on today's home page (Nov 30, 2026). The list may be stale. \"Property Management\" was listed twice and appears once here. \"Painting contractor\" is flagged because the directory already has a painter.",
-  "status": "Open professions (sample — to be confirmed)",
+  "_source": "Open professions from the club's website (Nov 30, 2026). When a new member joins, remove their profession from this list.",
   "professions": [
     { "name": "Architect" },
     { "name": "Acupuncture" },
@@ -25,7 +24,6 @@
     { "name": "Office supplies" },
     { "name": "Optometrist" },
     { "name": "Party planning / wedding planner" },
-    { "name": "Painting contractor", "flag": "May already be filled (John Samiotis Painting). To confirm." },
     { "name": "Photographer" },
     { "name": "Property management" },
     { "name": "Physical therapy" },

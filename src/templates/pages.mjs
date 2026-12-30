@@ -1,12 +1,11 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
 import { describeEvent, formatIsoDate } from '../lib/events.mjs';
-import { esc, val, ph, callName } from '../lib/html.mjs';
+import { esc, isPlaceholder, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
-import { homeLiveEditHead } from './live-edit-home.mjs';
 import {
-  porthole, pageHero, memberCard, availableCard, postCard, postType, POST_TYPES,
+  porthole, pageHero, memberCard, availableCard, postCard, featurePost, postType, POST_TYPES,
   inquiryForm, guestForm, contactForm, seatChecker, seatData,
 } from './components.mjs';
 
@@ -15,12 +14,13 @@ const memberLink = (m, u) => `<a href="${u(`/members/${m.slug}/`)}">${esc(m.name
 
 /* ---------------- Home ---------------- */
 export function home(ctx) {
-  const { club, u, members, posts, open, categories, groupOf } = ctx;
+  const { club, u, members, posts, open, categories, groupOf, memberContent, site } = ctx;
   const m = club.meeting;
   const groups = categories.filter((c) => !c.blogOnly);
   const openNames = open.professions.map((p) => p.name);
-  // Four open seats close the chart; the last cell counts the rest.
-  const teaserOpen = ['Architect', 'Dentist', 'Florist', 'Photographer'].filter((n) => openNames.includes(n));
+  // One to four open seats close the chart so its rows of four come out even; the last cell counts the rest.
+  const fill = (4 - ((members.length + 1) % 4)) % 4 || 4;
+  const teaserOpen = ['Architect', 'Dentist', 'Florist', 'Photographer'].filter((n) => openNames.includes(n)).slice(0, fill);
   // On phones the chart shows the first PHONE_SEATS members, a "see every member" cell and two open seats.
   const PHONE_SEATS = 8;
   const PHONE_OPEN = 2;
@@ -32,9 +32,13 @@ export function home(ctx) {
     ...teaserOpen.map(
       (p, i) => `<li class="is-open${i >= PHONE_OPEN ? ' seat-extra' : ''}"><a class="seat" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seat</span><span class="seat-who">${esc(p)}</span></a></li>`
     ),
-    `<li class="is-open"><a class="seat" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seats</span><span class="seat-who"><span class="seat-extra-inline">${open.professions.length - teaserOpen.length}</span><span class="seat-phone-inline">${open.professions.length - PHONE_OPEN}</span> more professions</span></a></li>`,
+    `<li class="is-open"><a class="seat" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seats</span><span class="seat-who"><span class="seat-extra-inline">${open.professions.length - teaserOpen.length}</span><span class="seat-phone-inline">${open.professions.length - Math.min(PHONE_OPEN, teaserOpen.length)}</span> more professions</span></a></li>`,
   ].join('');
 
+  const slots = (d = {}) => {
+    const rows = [['Tagline', d.tagline], ['Current promotion', d.promotion]].filter(([, v]) => v);
+    return rows.length ? `<div class="spot-slots">${rows.map(([k, v]) => `<p class="slot mb-0"><span class="slot-label">${k}</span>${esc(v)}</p>`).join('')}</div>` : '';
+  };
   const slides = members
     .map((mm, i) => {
       const g = groupOf(mm);
@@ -44,10 +48,7 @@ export function home(ctx) {
     <span class="tag">${esc(cap(mm.category))}</span>
     <h3>${esc(mm.name)}</h3>
     <p class="spot-meta">${esc(mm.business)}, ${esc(mm.town)}</p>
-    <div class="spot-slots">
-      <p class="slot mb-0"><span class="slot-label">Tagline</span>${ph('Member tagline — to be supplied')}</p>
-      <p class="slot mb-0"><span class="slot-label">Current promotion</span>${ph('Current promotion — to be supplied')}</p>
-    </div>
+    ${slots(memberContent[mm.slug]?.data)}
     <div class="actions">
       <a class="btn btn-gold btn-small" href="${u(`/members/${mm.slug}/`)}">View page<span class="sr-only"> for ${esc(mm.name)}</span></a>
       <a class="btn btn-ghost-light btn-small" href="${u(`/members/${mm.slug}/#inquiry`)}">Send ${esc(callName(mm.name))} an inquiry</a>
@@ -57,7 +58,11 @@ export function home(ctx) {
     })
     .join('');
 
-  const latest = [...posts].sort((a, b) => a.order - b.order).slice(0, 3);
+  const latest = posts.slice(0, 3);
+  // One post gets the whole row, with its picture. Two or three sit side by side.
+  const latestHtml = latest.length === 1
+    ? featurePost(latest[0], ctx)
+    : `<div class="grid grid-${latest.length} home-posts">${latest.map((p) => postCard(p, ctx)).join('')}</div>`;
   const OPEN_LINE = 10;
   const OPEN_LINE_PHONE = 5;
   const openLine = open.professions
@@ -95,7 +100,7 @@ export function home(ctx) {
     </div>
     <ul class="chart" aria-label="Seats at the table">${seats}</ul>
     <div class="chart-foot">
-      <p>${members.length} seats are taken. Open seats are as listed on today's site (to be confirmed).</p>
+      <p>Don't see your profession? The seat may be open.</p>
       <div class="actions">
         <a class="btn btn-primary" href="${u('/members/')}">Explore our network</a>
         <a class="btn btn-secondary" href="${u('/membership/#check')}">Is my seat open?</a>
@@ -138,8 +143,8 @@ export function home(ctx) {
 <section class="section section-white" aria-labelledby="spot-title">
   <div class="wrap">
     <div class="section-top">
-      <h2 id="spot-title">Every member gets a banner.</h2>
-      <p>A tagline and a current promotion for each member, rotating here on the home page. Members supply their own; until then you'll see the slots.</p>
+      <h2 id="spot-title">Meet the members.</h2>
+      <p>Local owners and pros, one per profession. Open a member's page to see what they do or send an inquiry.</p>
     </div>
     <div class="spotlight" data-spotlight role="region" aria-roledescription="carousel" aria-labelledby="spot-title">
       <div class="spot-slides" aria-live="off">${slides}</div>
@@ -153,16 +158,16 @@ export function home(ctx) {
   </div>
 </section>
 
-<section class="section" aria-labelledby="blog-title">
+${latest.length ? `<section class="section" aria-labelledby="blog-title">
   <div class="wrap">
     <div class="section-top">
-      <h2 id="blog-title">Presentations, turned into posts.</h2>
-      <p>Most Wednesdays a member spends ten minutes on their business. Those talks become short posts, sorted by industry. Entertaining, useful, and local; never a sales pitch.</p>
+      <h2 id="blog-title">From the breakfast table.</h2>
+      <p>Talks and panels from Wednesday mornings, turned into articles and videos you can use. Useful and local; never a sales pitch.</p>
     </div>
-    <div class="grid grid-3 home-posts">${latest.map((p) => postCard(p, ctx)).join('')}</div>
+    ${latestHtml}
     <p class="mt-2"><a class="link-strong" href="${u('/blog/')}">Visit the resource center</a></p>
   </div>
-</section>
+</section>` : ''}
 
 <section class="closing" aria-labelledby="chair-title">
   <div class="wrap">
@@ -172,7 +177,7 @@ export function home(ctx) {
       <a class="btn btn-primary" href="${u('/events/#guest')}">Request a guest visit</a>
       <a class="btn btn-secondary" href="${u('/membership/#open-professions')}">See open professions</a>
     </div>
-    <p class="open-line"><em>Open professions</em> (sample, to be confirmed): ${openLine}and <span class="open-extra">${open.professions.length - OPEN_LINE}</span><span class="open-phone">${open.professions.length - OPEN_LINE_PHONE}</span> more.</p>
+    <p class="open-line"><em>Open professions</em>: ${openLine}and <span class="open-extra">${open.professions.length - OPEN_LINE}</span><span class="open-phone">${open.professions.length - OPEN_LINE_PHONE}</span> more.</p>
   </div>
 </section>`;
 
@@ -180,6 +185,8 @@ export function home(ctx) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: club.name,
+    url: `${site.address}/`,
+    logo: `${site.address}/assets/img/club-logo-480.png`,
     description: 'A business-referral breakfast club in Stuart, Florida, with one member per profession.',
     address: { '@type': 'PostalAddress', postOfficeBoxNumber: '2315', addressLocality: 'Stuart', addressRegion: 'FL', postalCode: '34995', addressCountry: 'US' },
     location: {
@@ -194,9 +201,9 @@ export function home(ctx) {
     path: 'index.html',
     nav: 'home',
     title: '',
-    description: "Stuart's weekly business-referral breakfast club. One member per profession, every Wednesday at 7:45 AM at Berry Fresh Café. Find a trusted local pro or visit as a guest.",
+    description: `Stuart's weekly business-referral breakfast club. One member per profession, every ${m.day} at ${m.time} at ${m.venue}. Find a trusted local pro or visit as a guest.`,
     body,
-    head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n${homeLiveEditHead}`,
+    head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
   };
 }
 
@@ -204,6 +211,7 @@ export function home(ctx) {
 export function about(ctx) {
   const { club, u } = ctx;
   const L = club.leadership;
+  const named = L.roles.filter((r) => r.name && !isPlaceholder(r.name));
   const body = `
 ${pageHero({
   u,
@@ -220,7 +228,6 @@ ${pageHero({
     </div>
     <div class="card center logo-card">
       ${logoImg(u, 'large', '', club.logo.alt)}
-      <p class="muted mb-0" style="font-size:.9rem">The club's logo, as used today.</p>
     </div>
   </div>
 </section>
@@ -255,9 +262,7 @@ ${pageHero({
       <h2 id="lead-title">Run by its most active members.</h2>
       <p>${esc(L.intro)}</p>
     </div>
-    <ul class="roles">
-      ${L.roles.map((r) => `<li><span class="role">${esc(r.role)}</span>${val(r.name)}</li>`).join('')}
-    </ul>
+    ${named.length ? `<ul class="roles">${named.map((r) => `<li><span class="role">${esc(r.role)}</span>${esc(r.name)}</li>`).join('')}</ul>` : ''}
     <p class="mt-2 prose">${esc(L.terms)} ${esc(L.qualityReview)}</p>
   </div>
 </section>
@@ -310,8 +315,8 @@ ${pageHero({
     </div>
     <div class="callout sticky-aside">
       <h3>About this page</h3>
-      <p>This summarizes the rules published on today's site.</p>
-      <p class="mb-0">${ph('Full code of conduct text — to be carried over and confirmed by the board')}</p>
+      <p>This is a summary of the club's rules.</p>
+      <p class="mb-0">Have a question about one? <a href="${u('/contact/')}">Contact the club</a>.</p>
     </div>
   </div>
 </section>`;
@@ -351,9 +356,9 @@ ${pageHero({
     <div>
       <p class="eyebrow">Open professions</p>
       <h2 id="open-title">Seats still open.</h2>
-      <p><strong>${esc(open.status)}.</strong> As listed on today's site. The club will confirm the current list.</p>
+      <p>These are some of the seats still open. Don't see your profession? <a href="${u('/contact/')}">Ask the club</a>.</p>
       <ul class="list-cols">
-        ${open.professions.map((p) => `<li>${esc(p.name)}${p.flag ? `<span class="flag">${esc(p.flag)}</span>` : ''}</li>`).join('')}
+        ${open.professions.map((p) => `<li>${esc(p.name)}</li>`).join('')}
       </ul>
     </div>
     <div class="sticky-aside" id="check">
@@ -400,7 +405,7 @@ export function events(ctx) {
   const gatherings = (ctx.events || []).map(describeEvent).filter(Boolean).filter((event) => !event.weekly);
   const socialLine = gatherings.length
     ? gatherings
-        .map((event) => `<p class="mb-0"><a href="${u('/calendar/')}">${esc(event.title)}</a>, ${esc(event.when)}, ${esc(event.time)}${event.place ? ` at ${esc(event.place)}` : ''}.</p>`)
+        .map((event) => `<p class="mb-0" data-until="${event.date}"><a href="${u('/calendar/')}">${esc(event.title)}</a>, ${esc(event.when)}, ${esc(event.time)}${event.place ? ` at ${esc(event.place)}` : ''}.</p>`)
         .join('')
     : `<p class="mb-0"><a href="${u('/calendar/')}">See club events</a></p>`;
   const m = club.meeting;
@@ -469,22 +474,21 @@ ${pageHero({
       <h2 id="rotation-title">How a month runs.</h2>
       <p>Every member gives a 30-second commercial every week. The longer slot rotates.</p>
     </div>
-    <ol class="steps" style="counter-reset:none">
-      ${weeks.map((w) => `<li style="counter-increment:none"><h3>${w[0]}</h3><p><strong>${w[1]}.</strong> ${w[2]}</p></li>`).join('')}
+    <ol class="steps steps-plain">
+      ${weeks.map((w) => `<li><h3>${w[0]}</h3><p><strong>${w[1]}.</strong> ${w[2]}</p></li>`).join('')}
     </ol>
   </div>
 </section>
-<section class="section section-white" aria-labelledby="upcoming-title">
+${rows ? `<section class="section section-white" aria-labelledby="upcoming-title">
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Upcoming presenters</p>
       <h2 id="upcoming-title">Who's presenting.</h2>
-      <p>Names and dates are placeholders until the club confirms the schedule.</p>
     </div>
     ${scheduleTable(rows)}
     <p class="mt-1"><a class="link-arrow" href="${u('/presenters/')}">All presentations and recaps ${icon.arrow}</a></p>
   </div>
-</section>
+</section>` : ''}
 <section class="section section-sand" aria-labelledby="social-title">
   <div class="wrap">
     <div class="section-head">
@@ -502,7 +506,7 @@ ${pageHero({
     path: 'events/index.html',
     nav: 'events',
     title: 'Visit a meeting',
-    description: 'Visit the Executive Club of Martin County as a guest: every Wednesday at 7:45 AM at Berry Fresh Café, 1429 SE Federal Hwy, Stuart. Request a guest visit, see the rotation and upcoming presenters.',
+    description: `Visit the Executive Club of Martin County as a guest: every ${m.day} at ${m.time} at ${m.venue}, ${m.street}, ${m.city}. Request a guest visit and see how a month of breakfasts runs.`,
     body,
   };
 }
@@ -516,7 +520,7 @@ export function calendarPage(ctx) {
     ? `Standing weekly event: ${esc(weekly.when)}, ${esc(weekly.time)}.`
     : 'Gatherings the club has scheduled.';
   const cards = listed
-    .map((event) => `<article class="event">
+    .map((event) => `<article class="event"${event.date ? ` data-until="${event.date}"` : ''}>
   <div class="event-when">
     <p class="eyebrow">${esc(event.kicker)}</p>
     <p class="event-when-line">${esc(event.headline)}</p>
@@ -566,12 +570,12 @@ ${panelRecordings(ctx)}`;
 function scheduleRow(p, ctx) {
   const { u, membersBySlug, postsBySlug } = ctx;
   const mem = p.member ? membersBySlug[p.member] : null;
-  const who = mem ? `${memberLink(mem, u)}<br><span class="muted">${esc(mem.business)}</span>` : val(p.who);
+  const who = mem ? `${memberLink(mem, u)}<br><span class="muted">${esc(mem.business)}</span>` : esc(p.who);
   const kind = p.type === 'nonprofit' ? '<span class="tag tag-sea">Nonprofit</span>' : '<span class="tag">Member</span>';
   const recap = p.recap && postsBySlug[p.recap]
-    ? `<a href="${u(`/blog/${p.recap}/`)}">Read the recap</a>${postsBySlug[p.recap].sample !== false ? ' <span class="tag tag-sample">Sample</span>' : ''}`
+    ? `<a href="${u(`/blog/${p.recap}/`)}">Read the recap</a>`
     : '<span class="muted">After the talk</span>';
-  return `<tr><td data-label="When">${val(p.when)}</td><td data-label="Type">${kind}</td><td data-label="Presenter">${who}</td><td data-label="Topic">${val(p.topic)}</td><td data-label="Recap">${recap}</td></tr>`;
+  return `<tr><td data-label="When">${esc(p.when)}</td><td data-label="Type">${kind}</td><td data-label="Presenter">${who}</td><td data-label="Topic">${esc(p.topic)}</td><td data-label="Recap">${recap}</td></tr>`;
 }
 
 const scheduleTable = (rows, caption = 'Presentation schedule') =>
@@ -585,20 +589,17 @@ export function presentersPage(ctx) {
   const body = `
 ${pageHero({
   u,
-  crumbs: [{ label: 'Resource center', href: '/blog/' }, { label: 'Presentations' }],
+  crumbs: ctx.hasPosts ? [{ label: 'Resource center', href: '/blog/' }, { label: 'Presentations' }] : [],
   eyebrow: 'Presentations',
   title: 'Ten minutes at breakfast. A post that keeps working.',
-  lede: 'Every week except the first of the month, one member presents. On this site, each presentation becomes a resource center post linked to that member\'s page.',
+  lede: 'Every week except the first of the month, one member presents. Members can turn a presentation into a post here, linked to their page.',
 })}
-<section class="section" aria-labelledby="up-title">
+${upcoming ? `<section class="section" aria-labelledby="up-title">
   <div class="wrap">
-    <div class="section-head">
-      <h2 id="up-title">Upcoming</h2>
-      <p>Placeholders until the club confirms the schedule.</p>
-    </div>
+    <div class="section-head"><h2 id="up-title">Upcoming</h2></div>
     ${scheduleTable(upcoming, 'Upcoming presentations')}
   </div>
-</section>
+</section>` : ''}
 <section class="section section-white" aria-labelledby="flow-title">
   <div class="wrap">
     <div class="section-head">
@@ -613,22 +614,18 @@ ${pageHero({
     </ol>
   </div>
 </section>
-<section class="section" aria-labelledby="past-title">
+${past ? `<section class="section" aria-labelledby="past-title">
   <div class="wrap">
-    <div class="section-head">
-      <h2 id="past-title">Recaps <span class="tag tag-sample" style="vertical-align:middle">Samples</span></h2>
-      <p>These sample rows show how a past presentation links to its post. They are not real past presentations.</p>
-    </div>
-    ${scheduleTable(past, 'Sample presentation recaps')}
+    <div class="section-head"><h2 id="past-title">Recaps</h2></div>
+    ${scheduleTable(past, 'Presentation recaps')}
   </div>
-</section>
+</section>` : ''}
 <section class="section section-sand" aria-labelledby="np-title">
   <div class="wrap split">
     <div class="prose">
       <p class="eyebrow">Nonprofit spotlights</p>
       <h2 id="np-title">The first Wednesday belongs to a local nonprofit.</h2>
       <p>The first week of each month is reserved for a local nonprofit to share its work.</p>
-      <p>Next nonprofit: ${ph('Local nonprofit — TBD')}</p>
     </div>
     <div class="callout">
       <h3>Run a local nonprofit?</h3>
@@ -641,7 +638,7 @@ ${pageHero({
     path: 'presenters/index.html',
     nav: 'resources',
     title: 'Presentations',
-    description: 'Member presentation schedule, nonprofit spotlights, and how each 10-minute presentation becomes a resource center post linked to the member\'s page.',
+    description: 'Member presentations and nonprofit spotlights at the Executive Club of Martin County, and how a 10-minute talk becomes a post.',
     body,
   };
 }
@@ -666,7 +663,7 @@ ${pageHero({
   u,
   eyebrow: 'Discover our professionals',
   title: 'The Executive Network',
-  lede: `${members.length} member businesses, one per profession, who meet every Wednesday and refer one another. Filter by category or search by name, business, or what you need.`,
+  lede: `Local businesses, one per profession, who meet every Wednesday and refer one another. Filter by category or search by name, business, or what you need.`,
 })}
 <section class="section" style="padding-top:2rem">
   <div class="wrap" data-directory>
@@ -692,7 +689,7 @@ ${pageHero({
         <a class="btn btn-primary btn-small" href="${u('/membership/#check')}">Is that seat open?</a>
       </div>
     </div>
-    <p class="muted mt-2" style="font-size:.95rem">Roster from the club's public directory as of November 30, 2026, to be confirmed by the club. Contact details stay off this preview; use each member's inquiry form.</p>
+    <p class="muted mt-2" style="font-size:.95rem">To reach a member, use the inquiry form on their page.</p>
   </div>
 </section>`;
   return {
@@ -717,46 +714,33 @@ export function memberPage(member, ctx) {
     ? `<a class="btn btn-ghost-light" href="${esc(member.website)}" rel="noopener">${icon.external}Visit website</a>`
     : '';
 
-  const isSample = content && content.data.sample !== false;
-  const aboutBlock = content
-    ? `${isSample ? `<div class="sample-note"><span><strong>Sample text.</strong> Written to show the layout, not by ${esc(member.name)}. ${esc(who)} supplies the real copy.</span></div>` : ''}${content.html}`
-    : `<p>${ph(`About ${member.business}: 2–3 short paragraphs — to be supplied by ${member.name}`)}</p>`;
-
-  const services = content?.data.services
-    ? `${isSample ? `<p class="muted"><span class="tag tag-sample">Sample</span> To be confirmed by ${esc(who)}.</p>` : ''}<ul class="services">${content.data.services.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`
-    : `<p>${ph('Services list — to be supplied')}</p>`;
-
-  const tagline = content?.data.tagline ? esc(content.data.tagline) : ph('Member tagline — to be supplied');
-  const promo = content?.data.promotion ? esc(content.data.promotion) : ph('Current promotion — to be supplied');
-
-  // Bio: one short paragraph in the member's own words (front matter `bio:`).
-  const bio = content?.data.bio ? `<p>${esc(content.data.bio)}</p>` : `<p>${ph(`A short bio from ${member.name}, in their own words — to be supplied`)}</p>`;
-  // FAQs: front matter `faq:` list, each item "Question? | Answer". Placeholders until the member supplies them.
-  const faqs = Array.isArray(content?.data.faq) && content.data.faq.length
-    ? content.data.faq.map((item) => {
-        const [q, ...a] = String(item).split('|');
-        return { q: esc(q.trim()), a: esc(a.join('|').trim()) };
-      })
-    : [1, 2, 3].map((n) => ({ q: ph(`Question clients often ask, ${n} — to be supplied by ${who}`), a: ph('Answer in the member\'s words — to be supplied') }));
-  const faqHtml = `<div class="faq">${faqs.map((f) => `<details><summary>${f.q}</summary><p class="mb-0">${f.a}</p></details>`).join('')}</div>`;
-
+  const d = content?.data || {};
+  const about = content && content.html.trim()
+    ? content.html
+    : `<p>${esc(who)} is a member of the Executive Club of Martin County. The club admits one member per profession, and this seat is ${esc(who)}'s.</p><p>${member.website ? `See more on <a href="${esc(member.website)}" rel="noopener">${esc(who)}'s website</a>, or send` : 'Send'} an inquiry from this page.</p>`;
+  // FAQs: front matter `faq:` list, each item "Question? | Answer".
+  const faqs = (Array.isArray(d.faq) ? d.faq : []).map((item) => {
+    const [q, ...a] = String(item).split('|');
+    return `<details><summary>${esc(q.trim())}</summary><p class="mb-0">${esc(a.join('|').trim())}</p></details>`;
+  });
   const postList = [
-    ...talks.map((t) => `<li>Presenting at the club: ${val(t.when)}. Topic: ${val(t.topic)}</li>`),
-    ...posts.map((p) => `<li><a href="${u(`/blog/${p.slug}/`)}">${esc(p.title)}</a>${p.sample !== false ? ' <span class="tag tag-sample">Sample post</span>' : ''}</li>`),
+    ...talks.map((t) => `<li>Presenting at the club: ${esc(t.when)}. Topic: ${esc(t.topic)}</li>`),
+    ...posts.map((p) => `<li><a href="${u(`/blog/${p.slug}/`)}">${esc(p.title)}</a></li>`),
   ];
+  const note = member.websiteNote && !isPlaceholder(member.websiteNote) ? member.websiteNote : '';
 
   const body = `
 <section class="member-hero on-dark">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${u('/members/')}">The Executive Network</a></li><li><a href="${u(`/members/?group=${g.slug}`)}">${esc(g.name)}</a></li><li><span aria-current="page">${esc(member.name)}</span></li></ol></nav>
     <div class="member-head">
-      <div>${porthole(member, g, 'porthole-lg', u)}${member.photo ? '' : '<span class="photo-note">Photo or illustration to come</span>'}</div>
+      <div>${porthole(member, g, 'porthole-lg', u)}</div>
       <div>
         <span class="tag">${esc(cap(member.category))}</span>
         <h1>${esc(member.name)}</h1>
         <p class="biz">${esc(member.business)}${member.title ? `<span class="muted" style="font-weight:400">, ${esc(member.title)}</span>` : ''}</p>
-        <p class="mb-0 muted">Based in ${esc(member.town)}, FL. Service area: ${ph('to be supplied')}</p>
-        <p class="tagline-slot">${tagline}</p>
+        <p class="mb-0 muted">Based in ${esc(member.town)}, FL</p>
+        ${d.tagline ? `<p class="tagline-slot">${esc(d.tagline)}</p>` : ''}
         <div class="actions mt-1">
           <a class="btn btn-gold" href="#inquiry">Send ${esc(who)} an inquiry</a>
           ${site}
@@ -770,30 +754,20 @@ export function memberPage(member, ctx) {
 <section class="section">
   <div class="wrap split">
     <div class="member-body">
-      ${content ? '' : `<div class="sample-note"><span><strong>Template page.</strong> ${esc(member.name)}'s details are still to be supplied. This page fills in from the member's data file, with no design work needed.</span></div>`}
-      <div class="promo"><span>${icon.info}</span><div><span class="promo-label">Current promotion</span>${promo}</div></div>
+      ${d.promotion ? `<div class="promo"><span>${icon.info}</span><div><span class="promo-label">Current promotion</span>${esc(d.promotion)}</div></div>` : ''}
       <h2>About ${esc(member.business)}</h2>
-      ${aboutBlock}
-      <h2>Meet ${esc(who)}</h2>
-      <div class="bio">
-        ${porthole(member, g, 'porthole-sm', u)}
-        <div>${bio}</div>
-      </div>
-      <h2>Services</h2>
-      ${services}
-      <h2>Frequently asked questions</h2>
-      ${faqHtml}
-      <h2>Why members refer ${esc(who)}</h2>
-      <div class="endorse"><p class="mb-0">${ph('Member endorsements — to be collected from club members. None are shown until they are real.')}</p></div>
-      <h2>Presentations &amp; posts</h2>
-      ${postList.length ? `<ul>${postList.join('')}</ul>` : `<p>No posts yet. When ${esc(who)} presents at the club, the recap will show up here.</p>`}
+      ${about}
+      ${d.bio ? `<h2>Meet ${esc(who)}</h2><div class="bio">${porthole(member, g, 'porthole-sm', u)}<div><p>${esc(d.bio)}</p></div></div>` : ''}
+      ${d.services ? `<h2>Services</h2><ul class="services">${d.services.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${faqs.length ? `<h2>Frequently asked questions</h2><div class="faq">${faqs.join('')}</div>` : ''}
+      ${postList.length ? `<h2>Presentations &amp; posts</h2><ul>${postList.join('')}</ul>` : ''}
       <h2>Quick facts</h2>
       <ul class="quick-facts">
         <li><span class="k">Business</span><span>${esc(member.business)}</span></li>
         <li><span class="k">Category</span><span>${esc(cap(member.category))}</span></li>
         ${member.title ? `<li><span class="k">Title</span><span>${esc(member.title)}</span></li>` : ''}
         <li><span class="k">Based in</span><span>${esc(member.town)}, FL</span></li>
-        <li><span class="k">Website</span><span>${member.website ? `<a href="${esc(member.website)}" rel="noopener">${esc(member.websiteLabel)}</a>` : esc(member.websiteLabel)}${member.websiteNote ? `<br>${member.website ? `<span class="muted" style="font-size:.9rem">${esc(member.websiteNote)}</span>` : val(member.websiteNote)}` : ''}</span></li>
+        ${member.website ? `<li><span class="k">Website</span><span><a href="${esc(member.website)}" rel="noopener">${esc(member.websiteLabel)}</a>${note ? `<br><span class="muted" style="font-size:.9rem">${esc(note)}</span>` : ''}</span></li>` : ''}
         <li><span class="k">Contact</span><span>Use the inquiry form on this page.</span></li>
       </ul>
     </div>
@@ -820,10 +794,11 @@ ${peers.length ? `<section class="section section-sand" aria-labelledby="peers-t
 
 /* ---------------- Blog ---------------- */
 function categoryChips(ctx, current) {
-  const { u, categories, posts } = ctx;
+  const { u, posts, postCategories } = ctx;
+  if (postCategories.length < 2) return '';
   return `<nav aria-label="Resource center categories"><div class="chips">
     <a class="chip-link" href="${u('/blog/')}"${!current ? ' aria-current="page"' : ''}>All posts <span class="n">(${posts.length})</span></a>
-    ${categories
+    ${postCategories
       .map((c) => {
         const n = posts.filter((p) => p.category === c.slug).length;
         return `<a class="chip-link" href="${u(`/blog/category/${c.slug}/`)}"${current === c.slug ? ' aria-current="page"' : ''}>${esc(c.name)} <span class="n">(${n})</span></a>`;
@@ -835,41 +810,33 @@ function categoryChips(ctx, current) {
 export function blogIndex(ctx) {
   const { u, posts } = ctx;
   const count = (t) => posts.filter((p) => postType(p) === t).length;
-  const spotlights = posts.filter((p) => postType(p) === 'spotlight');
   const kinds = [
     { t: 'article', text: 'Practical, local how-tos written by members, sorted by industry.', link: '' },
     { t: 'recap', text: 'Each 10-minute member presentation, turned into a short post that links to the member\'s page.', link: `<a class="link-arrow" href="${u('/presenters/')}">Presentation schedule ${icon.arrow}</a>` },
     { t: 'spotlight', text: 'A short feature on one member, written with that member: who they serve and what a good referral looks like.', link: '<a class="link-arrow" href="#spotlights">How spotlights work ' + icon.arrow + '</a>' },
-  ];
+  ].filter((k) => count(k.t));
   const body = `
 ${pageHero({
   u,
   eyebrow: 'Resource center',
   title: 'Local know-how from the breakfast table.',
-  lede: 'Articles, presentation recaps, and member spotlights from the people in the room, sorted by industry. Entertaining, useful, and local. Never a sales pitch.',
+  lede: 'Practical advice from the people in the room at Wednesday breakfast. Useful and local. Never a sales pitch.',
 })}
 <section class="section" style="padding-top:2rem">
   <div class="wrap">
-    <ul class="kinds" aria-label="What's in the resource center">
+    ${kinds.length > 1 ? `<ul class="kinds" aria-label="What's in the resource center">
       ${kinds.map((k) => `<li><p class="kind-name">${POST_TYPES[k.t]}s <span class="n">(${count(k.t)})</span></p><p>${k.text}</p>${k.link}</li>`).join('')}
-    </ul>
+    </ul>` : ''}
     ${categoryChips(ctx, null)}
     <h2 class="sr-only">Posts</h2>
-    <div class="grid grid-3 mt-2">${[...posts].sort((a, b) => a.order - b.order).map((p) => postCard(p, ctx)).join('')}</div>
-    ${posts.some((p) => p.sample !== false) ? '<p class="muted mt-1"><strong>Posts marked "Sample" were written to show the format.</strong> Real posts start with real presentations.</p>' : ''}
+    ${posts.length === 1 ? featurePost(posts[0], ctx) : `<div class="grid grid-3 mt-2">${posts.map((p) => postCard(p, ctx)).join('')}</div>`}
   </div>
 </section>
-<section class="section section-white" id="spotlights" aria-labelledby="spot-title">
-  <div class="wrap split">
-    <div class="prose">
-      <p class="eyebrow">Member spotlights</p>
-      <h2 id="spot-title">One member, in their own words.</h2>
-      <p>A spotlight is a short feature written with a member: what they do, who they serve, and what a good referral looks like for them. Each one links to the member's page and inquiry form.</p>
-      ${spotlights.length ? '' : `<p>${ph('First member spotlight — to be written with a member')}</p>`}
-    </div>
+<section class="section section-white" id="spotlights" aria-label="For members">
+  <div class="wrap">
     <div class="callout">
-      <h3>Want to be featured?</h3>
-      <p>Members can ask for a spotlight, or turn their next presentation into a recap.</p>
+      <h2>Members: want to be featured?</h2>
+      <p>Turn your next presentation into a post, or ask for a short spotlight about your business.</p>
       <a class="btn btn-primary" href="${u('/contact/')}">Contact the club</a>
     </div>
   </div>
@@ -878,7 +845,7 @@ ${pageHero({
     path: 'blog/index.html',
     nav: 'resources',
     title: 'Resource center',
-    description: 'Local business know-how from Executive Club of Martin County members: articles, presentation recaps, and member spotlights, sorted by industry.',
+    description: 'Local business know-how from Executive Club of Martin County members: articles and videos from Wednesday breakfast.',
     body,
   };
 }
@@ -1039,19 +1006,17 @@ export function postPage(post, ctx) {
     title: esc(post.title),
     lede: esc(post.excerpt),
     extra: `<div class="post-meta mt-1">
-      ${post.sample !== false ? '<span class="tag tag-sample">Sample post</span>' : ''}
       <a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a>
       <span>By ${memberLink(author, u)}, ${esc(author.business)}</span>
-      <span>${presented ? esc(presented.headline) : val(post.date)}</span>
+      ${presented ? `<span>${esc(presented.headline)}</span>` : ''}
       <span>${post.minutes} min read</span>
-      ${post.recap ? `<span>Presented at the club: ${presented ? esc(presented.long) : ph('Date TBD')}</span>` : ''}
+      ${post.recap && presented ? `<span>Presented at the club: ${esc(presented.long)}</span>` : ''}
       ${panel ? `<span><a href="${u(`/panels/${panel.slug}/`)}">Play the video on its own page</a></span>` : ''}
     </div>`,
   })}
   <div class="section">
     <div class="wrap">
       <div class="prose post-body">
-        ${post.sample !== false ? `<div class="sample-note"><span><strong>Sample post.</strong> Written to show the format and voice. Not written or reviewed by ${esc(author.name)}.</span></div>` : ''}
         ${post.html}
         <aside class="author-card" aria-label="About the author">
           ${porthole(author, groupOf(author), '', u)}
@@ -1065,12 +1030,12 @@ export function postPage(post, ctx) {
     </div>
   </div>
 </article>
-<section class="section section-sand" aria-labelledby="more-title">
+${more.length ? `<section class="section section-sand" aria-labelledby="more-title">
   <div class="wrap">
     <h2 id="more-title">More from the breakfast table</h2>
     <div class="grid grid-2">${more.map((p) => postCard(p, ctx)).join('')}</div>
   </div>
-</section>`;
+</section>` : ''}`;
   return {
     path: `blog/${post.slug}/index.html`,
     nav: 'resources',
@@ -1091,12 +1056,12 @@ export function referrals(ctx) {
     ['Referrals, every week', 'Members market and promote one another\'s businesses and exchange quality referrals every week.'],
   ];
   const online = [
-    ['Found', 'Every member page and resource center post is written for local searches like "payroll services Stuart FL," and members can share their own page.'],
-    ['Chosen', 'Visitors browse the Executive Network by category, open a member\'s page, and see what that member does and their current promotion.'],
+    ['Found', 'Every member has a page on this site, with an address they can share anywhere.'],
+    ['Chosen', 'Visitors browse the Executive Network by category, open a member\'s page, and see what that member does.'],
     ['Introduced', 'They send an inquiry from the member\'s page, and the club passes it to that member.'],
-    ['Credited', `The form asks whether a club member made the referral. ${ph('How the club tracks inquiries — to be decided by leadership')}`],
+    ['Credited', 'The form asks whether a club member made the referral, so the club knows who to thank.'],
   ];
-  const steps = (rows) => rows.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${h === 'Credited' ? p : esc(p)}</p></li>`).join('');
+  const steps = (rows) => rows.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('');
   const body = `
 ${pageHero({
   u,
@@ -1174,7 +1139,6 @@ ${pageHero({
   <div class="wrap split">
     <div class="form-card">${contactForm()}</div>
     <div class="stack">
-      <div class="card"><h3>Email</h3><p class="mb-0">${val(club.contactEmail)}</p></div>
       <div class="card"><h3>Mailing address</h3><address style="font-style:normal">${esc(club.mailing.line1)}<br>${esc(club.mailing.line2)}<br>${esc(club.mailing.line3)}</address></div>
       <div class="card"><h3>Meet us</h3><p>Every ${esc(m.day)}, ${esc(m.time)}<br>${esc(m.venue)}, ${esc(m.street)}, ${esc(m.city)}</p><a class="link-arrow" href="${esc(m.mapsUrl)}" rel="noopener">${icon.pin} Get directions</a></div>
       <div class="card"><h3>Follow the club</h3><p class="mb-0">${club.social.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}</p></div>
@@ -1187,56 +1151,6 @@ ${pageHero({
     nav: '',
     title: 'Contact the club',
     description: 'Contact the Executive Club of Martin County about membership, guest visits, or nonprofit presentations. P.O. Box 2315, Stuart, FL 34995.',
-    body,
-  };
-}
-
-/* ---------------- What's new ---------------- */
-export function whatsNew(ctx) {
-  const { u, whatsNewData } = ctx;
-  const confirm = [
-    'The member roster is current, and each member\'s category and website link',
-    'The open-professions list',
-    'Officer names for the leadership section',
-    'The club contact email for the contact page',
-    'Each member\'s tagline, current promotion, photo, and page copy',
-    'The presenter schedule, including Sergio Nativi\'s December date',
-    'Whether members want a landing page and inquiry form (consent)',
-    'Whether "The Executive Network" names the member directory or the whole site, and whether leadership has approved it',
-    'The navy and gold colors. They follow Sergio\'s proposed direction; the club\'s marlin logo is unchanged',
-  ];
-  const body = `
-${pageHero({
-  u,
-  eyebrow: 'For club leadership',
-  title: "Today's site vs. this preview.",
-  lede: 'Same club, same members. A site that keeps working for them between Wednesdays.',
-})}
-<section class="section">
-  <div class="wrap">
-    <ul class="ba">
-      ${whatsNewData.items.map((i) => `<li><div class="today"><span class="label">Today</span>${esc(i.today)}</div><div class="new"><span class="label">In this preview</span>${esc(i.preview)}</div></li>`).join('')}
-    </ul>
-  </div>
-</section>
-<section class="section section-white">
-  <div class="wrap split split-even">
-    <div>
-      <h2>Not in this preview yet</h2>
-      <p class="muted">Possible next steps, only if leadership is interested.</p>
-      <ul>${whatsNewData.later.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-    </div>
-    <div>
-      <h2>To confirm before anything goes live</h2>
-      <ul>${confirm.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-    </div>
-  </div>
-</section>`;
-  return {
-    path: 'whats-new/index.html',
-    nav: '',
-    title: "What's new vs. today's site",
-    description: 'A side-by-side of the current Executive Club of Martin County website and this preview, for club leadership.',
     body,
   };
 }

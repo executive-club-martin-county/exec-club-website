@@ -1,5 +1,5 @@
-// Page shell: head, preview marker, header, footer. Every page goes through here,
-// so noindex and the Preview marker can't be forgotten.
+// Page shell: head, header, footer. Every page goes through here, so the search setting in
+// src/data/site.json reaches all of them.
 import { esc } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
@@ -31,9 +31,11 @@ export function logoImg(u, size = 'header', cls = '', alt = '') {
 }
 
 export function layout(page, ctx) {
-  const { club, u } = ctx;
+  const { club, u, site, hasPosts } = ctx;
+  const url = site.address + '/' + page.path.replace(/index\.html$/, '');
+  const listed = site.listedInSearch && page.path !== '404.html';
   const title = page.title ? `${page.title} | ${club.name}` : `${club.name} | Business referrals in Stuart, FL`;
-  const navItems = NAV.map((n) => {
+  const navItems = NAV.filter((n) => hasPosts || n.key !== 'resources').map((n) => {
     const current = page.nav === n.key ? ' aria-current="page"' : '';
     return n.cta
       ? `<li class="nav-cta"><a class="btn btn-gold btn-small" href="${u(n.href)}"${current}>${n.label}</a></li>`
@@ -46,14 +48,17 @@ export function layout(page, ctx) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>${esc(title)}</title>
+${listed ? '' : '<meta name="robots" content="noindex">\n'}<title>${esc(title)}</title>
 <meta name="description" content="${esc(page.description)}">
 <meta name="theme-color" content="#102536">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(page.title || club.name)}">
 <meta property="og:description" content="${esc(page.description)}">
-<meta property="og:image" content="${esc(club.shareImage)}">
+${page.path === '404.html' ? '' : `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">`}
+<meta property="og:site_name" content="${esc(club.name)}">
+<meta property="og:image" content="${esc(site.address + club.shareImage)}">
+<meta property="og:image:alt" content="${esc(club.shareImageAlt)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${u('/favicon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,13 +71,6 @@ ${page.head || ''}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<aside class="preview-bar" aria-label="Preview notice">
-  <div class="wrap">
-    <span class="badge-preview">Preview</span>
-    <span>Concept site, not the live site.<span class="long"> Placeholders look <span class="ph">[like this]</span> and sample text is labeled.</span></span>
-    <a href="${u('/whats-new/')}">What's new</a>
-  </div>
-</aside>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="${u('/')}">
@@ -115,7 +113,7 @@ ${page.body}
           <li><a href="${u('/calendar/')}">Events</a></li>
           <li><a href="${u('/membership/')}">Membership</a></li>
           <li><a href="${u('/how-referrals-work/')}">How referrals work</a></li>
-          <li><a href="${u('/blog/')}">Resource center</a></li>
+          ${hasPosts ? `<li><a href="${u('/blog/')}">Resource center</a></li>` : ''}
           <li><a href="${u('/presenters/')}">Presentations</a></li>
           <li><a href="${u('/code-of-conduct/')}">Code of conduct</a></li>
           <li><a href="${u('/contact/')}">Contact the club</a></li>
@@ -124,7 +122,6 @@ ${page.body}
     </div>
     <div class="footer-bottom">
       <span>&copy; ${ctx.year} ${esc(club.name)}</span>
-      <span><span class="badge-preview">Preview</span> Concept only. <a href="${u('/whats-new/')}">What's new vs. today's site</a></span>
     </div>
   </div>
 </footer>

@@ -1,6 +1,6 @@
 # Onboarding: running the club website with volunteers and AI
 
-**Version:** 1.2
+**Version:** 1.3
 **Last updated:** 2026-12-30
 
 For the club's website admins. It covers who owns what, how to add a volunteer, and how a change gets from a request to the live site. The AI instructions live in `AGENTS.md` and `.agents/skills/site-maintenance/SKILL.md`; this guide doesn't repeat them.
@@ -9,8 +9,8 @@ For the club's website admins. It covers who owns what, how to add a volunteer, 
 
 | Thing | Owner |
 |---|---|
-| GitHub organization and this repository | The club. During the preview, Bridge Ninja hosts it; it transfers to a club-owned organization at handover. [Organization name — to be set up] |
-| Cloudflare account (hosting, previews, form delivery) | The club. During the preview, Bridge Ninja's account. |
+| GitHub organization and this repository | The club's `executive-club-martin-county` organization. Bridge Ninja holds it until handover, when club admins become owners. |
+| Cloudflare account (hosting, previews, form delivery) | The club's own account. Bridge Ninja holds it until handover, when club admins take over. |
 | Domain (executiveclubmartincounty.com) | The club. [Registrar and login holder — to confirm] |
 | Admin 1 | [Name — to be named by leadership] |
 | Admin 2 | [Name — to be named by leadership] |
@@ -71,3 +71,4 @@ The member inquiry, guest visit and contact forms all post to `/api/inquiry`. Ea
 | 1.0 | 2026-12-01 | Major | Created: ownership, adding volunteers, the request-to-live flow, approvals and forms. |
 | 1.1 | 2026-12-01 | Minor | Recorded the preview setup: Bridge Ninja hosts it until handover, the repository is public, and `main` requires a pull request. |
 | 1.2 | 2026-12-30 | Minor | Forms are live: where entries are saved, who gets the emails and how to change it. |
+| 1.3 | 2026-12-30 | Minor | The club's own GitHub organization and Cloudflare account are set up; Bridge Ninja holds them until handover. |

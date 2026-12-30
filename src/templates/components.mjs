@@ -1,5 +1,5 @@
 // Reusable pieces. Each takes plain data plus the page's URL helper `u`.
-import { esc, ph, initials, callName } from '../lib/html.mjs';
+import { esc, initials, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
 // Shows the member's photo when members.json has a "photo" (a path under src/assets, e.g. img/members/<slug>.jpg); otherwise their initials.
@@ -32,7 +32,7 @@ export function memberCard(member, group, u) {
   const search = [member.name, member.business, member.category, member.town, group.name, ...(member.keywords || [])].join(' ');
   const site = member.website
     ? `<a class="btn btn-secondary btn-small" href="${esc(member.website)}" rel="noopener">Visit website<span class="sr-only"> of ${esc(member.business)}</span></a>`
-    : `<span class="muted" style="align-self:center;font-size:.92rem">${ph('Website link — to confirm')}</span>`;
+    : '';
   return `<li class="card member-card" data-member-card data-group="${esc(group.slug)}" data-search="${esc(search)}">
   <div class="member-top">
     ${porthole(member, group, '', u)}
@@ -58,7 +58,7 @@ export function availableCard(u, n) {
       <p class="member-biz">This seat is open${n ? ` (${n})` : ''}</p>
     </div>
   </div>
-  <p class="mb-0 muted">${ph('Profession for this open seat — to confirm')}</p>
+  <p class="mb-0 muted">Don't see your profession here? The seat could be yours.</p>
   <div class="member-actions">
     <a class="btn btn-sun btn-small" href="${u('/membership/#open-professions')}">See open professions</a>
   </div>
@@ -79,10 +79,27 @@ export function postCard(post, ctx) {
   const cat = categoriesBySlug[post.category];
   return `<article class="card post-card">
   <p class="post-type">${POST_TYPES[postType(post)]}</p>
-  <div class="post-tags">${post.sample !== false ? '<span class="tag tag-sample">Sample post</span>' : ''}<a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a></div>
+  <div class="post-tags"><a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a></div>
   <h3><a href="${u(`/blog/${post.slug}/`)}">${esc(post.title)}</a></h3>
   <p>${esc(post.excerpt)}</p>
   <p class="post-byline">${porthole(author, ctx.groupOf(author), 'porthole-sm', u)}<span><strong>${esc(author.name)}</strong><br>${esc(author.business)}</span></p>
+</article>`;
+}
+
+/** One post on its own: picture beside the words, with the video first when there is one. */
+export function featurePost(post, ctx) {
+  const { u, panels } = ctx;
+  const panel = panels.find((p) => p.post === post.slug);
+  const poster = (post.md.match(/poster="([^"]+)"/) || [])[1];
+  const article = u(`/blog/${post.slug}/`);
+  const video = panel && u(`/panels/${panel.slug}/`);
+  return `<article class="feature-post">
+  ${poster ? `<a class="feature-pic" href="${video || article}"><img src="${u(poster)}" width="1280" height="720" alt="${esc(post.title)}" loading="lazy" decoding="async"></a>` : ''}
+  <div>
+    <h3><a href="${article}">${esc(post.title)}</a></h3>
+    <p>${esc(post.excerpt)}</p>
+    <div class="actions">${video ? `<a class="btn btn-primary" href="${video}">Play the video</a>` : ''}<a class="btn btn-secondary" href="${article}">Read the article</a></div>
+  </div>
 </article>`;
 }
 
@@ -105,7 +122,7 @@ export function inquiryForm(member) {
   return `${formStart('member', `${id}-title`)}
   <input type="hidden" name="member" value="${esc(member.name)}, ${esc(member.business)}">
   <h2 id="${id}-title">Send ${esc(who)} an inquiry</h2>
-  <p class="mb-0">The club passes your message to ${esc(member.name)} at ${esc(member.business)}.</p>
+  <p class="mb-0">The club passes your message to ${esc(member.name)} at ${esc(member.business.replace(/\.$/, ''))}.</p>
   <div><label for="${id}-name">Your name</label><input id="${id}-name" name="name" autocomplete="name" required></div>
   <div><label for="${id}-email">Email</label><input id="${id}-email" name="email" type="email" autocomplete="email" required></div>
   <div><label for="${id}-phone">Phone <span class="hint">(optional)</span></label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel"></div>

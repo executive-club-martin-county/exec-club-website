@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Builds the static preview into ../site from the data in ./data and ./content.
+// Builds the site into ../site from the data in ./data and ./content.
 // Zero dependencies: run `node src/build.mjs` from the build folder (Node 18+).
-// After building it checks the output: every page has noindex and the Preview marker,
-// every internal link and #anchor resolves, images are stored locally, and no dollar amounts,
+// Unfinished copy never reaches a page: posts and member copy marked `sample: true` are left out, and so is
+// anything still in [square brackets]. After building it checks the output: search listing matches
+// data/site.json, no unfinished text, every internal link and #anchor resolves, images are stored locally, and no dollar amounts,
 // emails, or phone numbers slipped in.
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync, copyFileSync, statSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { dirname, join, resolve, relative, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFrontMatter, renderMarkdown, wordCount } from './lib/markdown.mjs';
 import { describeEvent, formatIsoDate } from './lib/events.mjs';
+import { isPlaceholder } from './lib/html.mjs';
 import { layout } from './templates/layout.mjs';
 import * as P from './templates/pages.mjs';
 
@@ -18,13 +20,13 @@ const OUT = resolve(SRC, '..', 'site');
 const readJSON = (p) => JSON.parse(readFileSync(join(SRC, p), 'utf8'));
 
 /* ---------- Load data ---------- */
+const site = readJSON('data/site.json');
 const club = readJSON('data/club.json');
 const categories = readJSON('data/categories.json');
 const membersFile = readJSON('data/members.json');
 const members = membersFile.members;
 const open = readJSON('data/open-professions.json');
 const presenters = readJSON('data/presenters.json');
-const whatsNewData = readJSON('data/whats-new.json');
 const eventsFile = readJSON('data/events.json');
 const events = eventsFile.events;
 const panelsFile = readJSON('data/panels.json');
@@ -49,11 +51,11 @@ const posts = readdirSync(join(SRC, 'content/posts'))
   })
   .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 const postsBySlug = Object.fromEntries(posts.map((p) => [p.slug, p]));
-const postsByAuthor = {};
-for (const p of posts) (postsByAuthor[p.author] ||= []).push(p);
 
 /* ---------- Validate data (fail loudly, with a useful message) ---------- */
 const problems = [];
+if (!/^https:\/\/[a-z0-9.-]+$/.test(site.address || '')) problems.push('site.json: "address" must look like https://www.example.com, with no slash at the end');
+if (typeof site.listedInSearch !== 'boolean') problems.push('site.json: "listedInSearch" must be true or false');
 const slugOk = (s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
 const seen = new Set();
 for (const m of members) {
@@ -108,6 +110,22 @@ if (problems.length) {
   process.exit(1);
 }
 
+/* ---------- Leave out what isn't ready ---------- */
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+const livePosts = posts.filter((p) => p.sample === false);
+const livePostSlugs = new Set(livePosts.map((p) => p.slug));
+const postsByAuthor = {};
+for (const p of livePosts) (postsByAuthor[p.author] ||= []).push(p);
+const livePanels = panels.filter((p) => livePostSlugs.has(p.post));
+const liveContent = Object.fromEntries(Object.entries(memberContent).filter(([, c]) => c.data.sample === false));
+for (const c of Object.values(liveContent)) for (const [k, v] of Object.entries(c.data)) if (isPlaceholder(v)) delete c.data[k];
+const liveEvents = events.filter((e) => !e.date || e.date >= today);
+const ready = (row) => ![row.when, row.who, row.topic].some(isPlaceholder);
+const liveRows = (rows) => rows.filter(ready).map((row) => ({ ...row, recap: livePostSlugs.has(row.recap) ? row.recap : null }));
+const livePresenters = { upcoming: liveRows(presenters.upcoming), past: liveRows(presenters.past) };
+const postCategories = categories.filter((c) => livePosts.some((p) => p.category === c.slug));
+const hasPosts = livePosts.length > 0;
+
 /* ---------- Render ---------- */
 const relRoot = (path) => {
   const depth = path.split('/').length - 1;
@@ -118,7 +136,7 @@ const makeU = (path, absolute = false) => (target) => {
   return absolute ? target : relRoot(path) + target.replace(/^\//, '');
 };
 
-const base = { club, categories, categoriesBySlug, members, membersBySlug, membersMeta: membersFile, groupOf, open, presenters, posts, postsBySlug, postsByAuthor, memberContent, whatsNewData, events, panels, year: new Date().getFullYear() };
+const base = { club, categories, categoriesBySlug, members, membersBySlug, membersMeta: membersFile, groupOf, open, presenters: livePresenters, posts: livePosts, postsBySlug, postsByAuthor, postCategories, hasPosts, memberContent: liveContent, events: liveEvents, panels: livePanels, site, year: today.slice(0, 4) };
 
 // Each entry: the output path (needed first, so links can be made relative) and how to render it.
 const jobs = [
@@ -128,16 +146,15 @@ const jobs = [
   ['membership/index.html', (c) => P.membership(c)],
   ['events/index.html', (c) => P.events(c)],
   ['calendar/index.html', (c) => P.calendarPage(c)],
-  ...(Array.isArray(panels) ? panels : []).map((panel) => [`panels/${panel.slug}/index.html`, (c) => P.panelPage(panel, c)]),
+  ...livePanels.map((panel) => [`panels/${panel.slug}/index.html`, (c) => P.panelPage(panel, c)]),
   ['how-referrals-work/index.html', (c) => P.referrals(c)],
   ['presenters/index.html', (c) => P.presentersPage(c)],
   ['members/index.html', (c) => P.directory(c)],
   ...members.map((m) => [`members/${m.slug}/index.html`, (c) => P.memberPage(m, c)]),
-  ['blog/index.html', (c) => P.blogIndex(c)],
-  ...categories.map((cat) => [`blog/category/${cat.slug}/index.html`, (c) => P.blogCategory(cat, c)]),
-  ...posts.map((p) => [`blog/${p.slug}/index.html`, (c) => P.postPage(p, c)]),
+  ...(hasPosts ? [['blog/index.html', (c) => P.blogIndex(c)]] : []),
+  ...postCategories.map((cat) => [`blog/category/${cat.slug}/index.html`, (c) => P.blogCategory(cat, c)]),
+  ...livePosts.map((p) => [`blog/${p.slug}/index.html`, (c) => P.postPage(p, c)]),
   ['contact/index.html', (c) => P.contact(c)],
-  ['whats-new/index.html', (c) => P.whatsNew(c)],
   ['404.html', (c) => P.notFound(c), true],
 ];
 
@@ -147,11 +164,11 @@ for (const [path, render, absolute] of jobs) {
   const u = makeU(path, absolute);
   const link = (href) => (href.startsWith('/') ? u(href) : href);
   // Markdown is rendered per page so its site links come out relative to that page.
-  for (const p of posts) p.html = renderMarkdown(p.md, link);
-  for (const c of Object.values(memberContent)) c.html = renderMarkdown(c.md, link);
+  for (const p of livePosts) p.html = renderMarkdown(p.md, link);
+  for (const c of Object.values(liveContent)) c.html = renderMarkdown(c.md, link);
   const page = render({ ...base, u });
   if (page.path !== path) throw new Error(`Page path mismatch: ${page.path} vs ${path}`);
-  const html = layout(page, { club, u, year: base.year });
+  const html = layout(page, { club, u, site, hasPosts, year: base.year });
   const file = join(OUT, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
@@ -169,7 +186,16 @@ const copyDir = (from, to) => {
 };
 copyDir(join(SRC, 'assets'), join(OUT, 'assets'));
 copyFileSync(join(SRC, 'static/favicon.svg'), join(OUT, 'favicon.svg'));
-copyFileSync(join(SRC, 'static/_headers'), join(OUT, '_headers'));
+// When the site is listed, only the club's own address is: the pages.dev copies stay out of search.
+const HIDE = '/*\n  X-Robots-Tag: noindex\n';
+let headers = readFileSync(join(SRC, 'static/_headers'), 'utf8');
+if (!headers.includes(HIDE)) throw new Error('static/_headers lost its X-Robots-Tag rule');
+if (site.listedInSearch) headers = headers.replace(HIDE, 'https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n\n/*\n');
+writeFileSync(join(OUT, '_headers'), headers);
+const pageUrls = written.filter((p) => p !== '404.html').map((p) => `${site.address}/${p.replace(/index\.html$/, '')}`);
+writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pageUrls.map((x) => `  <url><loc>${x}</loc></url>`).join('\n')}\n</urlset>\n`);
+// Crawlers must be able to open pages to see noindex, so nothing is blocked here either way.
+writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n${site.listedInSearch ? `\nSitemap: ${site.address}/sitemap.xml\n` : ''}`);
 copyFileSync(join(SRC, 'static/_redirects'), join(OUT, '_redirects'));
 copyFileSync(join(SRC, 'static/_routes.json'), join(OUT, '_routes.json'));
 
@@ -182,9 +208,11 @@ for (const path of written) {
   const html = readFileSync(join(OUT, path), 'utf8');
   pageHtml[path] = html;
   idsOf[path] = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
-  if (!html.includes('<meta name="robots" content="noindex">')) errors.push(`${path}: missing noindex`);
-  if (!html.includes('class="badge-preview">Preview<')) errors.push(`${path}: missing Preview marker`);
+  const hidden = html.includes('<meta name="robots" content="noindex">');
+  if (hidden !== (!site.listedInSearch || path === '404.html')) errors.push(`${path}: search listing doesn't match data/site.json`);
   const t = text(html);
+  const unfinished = t.match(/\[[^\]]*(?:to be |to confirm|to come|TBD|supplied|placeholder)[^\]]*\]/i);
+  if (unfinished) errors.push(`${path}: unfinished text ${unfinished[0]}`);
   if (/\$\s?\d|\b\d+\s?(dollars|usd)\b/i.test(t) || /\$/.test(t)) errors.push(`${path}: looks like a dollar amount`);
   if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(t)) errors.push(`${path}: contains an email address`);
   if (/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/.test(t)) errors.push(`${path}: contains a phone number`);
@@ -208,17 +236,20 @@ try {
   const routes = JSON.parse(readFileSync(join(OUT, '_routes.json'), 'utf8'));
   const include = Array.isArray(routes.include) ? routes.include : [];
   const exclude = Array.isArray(routes.exclude) ? routes.exclude : [];
-  if (routes.version !== 1 || include.join(' ') !== '/live-edit/* /api/inquiry' || exclude.length !== 0) {
-    errors.push('_routes.json must invoke Pages Functions only on /live-edit/* and /api/inquiry so the rest of the site stays static');
+  if (routes.version !== 1 || include.join(' ') !== '/api/inquiry' || exclude.length !== 0) {
+    errors.push('_routes.json must invoke Pages Functions only on /api/inquiry so the rest of the site stays static');
   }
 } catch {
   errors.push('_routes.json is missing or is not valid JSON');
 }
 
 console.log(`Built ${written.length} pages into ${relative(process.cwd(), OUT) || OUT}`);
-console.log(`  ${members.length} members (${Object.keys(memberContent).length} with page copy), ${posts.length} posts, ${categories.length} resource center categories, ${Array.isArray(events) ? events.length : 0} events, ${Array.isArray(panels) ? panels.length : 0} panels`);
+console.log(`  ${members.length} members (${Object.keys(liveContent).length} with page copy), ${livePosts.length} posts, ${liveEvents.length} events, ${livePanels.length} panels`);
+const drafts = [...posts.filter((p) => p.sample !== false).map((p) => `post ${p.slug}`), ...Object.keys(memberContent).filter((k) => !liveContent[k]).map((k) => `copy for ${k}`)];
+if (drafts.length) console.log(`  Not published (sample: true): ${drafts.join(', ')}`);
+console.log(`  Search engines: ${site.listedInSearch ? `listed at ${site.address}` : 'asked not to list the site'}`);
 if (errors.length) {
   console.error(`\n${errors.length} check(s) failed:\n  ` + errors.join('\n  '));
   process.exit(1);
 }
-console.log('  Checks passed: noindex + Preview marker on every page, links and anchors resolve, images are local, no dollar amounts, emails, or phone numbers.');
+console.log('  Checks passed: search setting on every page, no unfinished text, links and anchors resolve, images are local, no dollar amounts, emails, or phone numbers.');

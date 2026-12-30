@@ -128,3 +128,7 @@ test('refuses other sites, and answers with a page when JavaScript is off', asyn
   assert.equal(page.status, 200); assert.match(await page.text(), /Thank you/);
   assert.deepEqual(await (await post({ accept: 'application/json' })).json(), { ok: true, message: 'Your message was received.' });
 });
+test('only the form path runs a function; every page stays static', () => {
+  const routes = JSON.parse(readFileSync(new URL('./static/_routes.json', import.meta.url), 'utf8'));
+  assert.deepEqual(routes, { version: 1, include: ['/api/inquiry'], exclude: [] });
+});

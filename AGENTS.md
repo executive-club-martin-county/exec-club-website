@@ -1,6 +1,6 @@
 # Executive Club of Martin County website: instructions for AI assistants
 
-**Version:** 1.2
+**Version:** 1.3
 **Last updated:** 2026-12-30
 
 This repository is the club's website. This file is the one set of instructions for every AI tool that edits it: Codex reads it directly, and Claude Code reads it through `CLAUDE.md`. Don't copy these rules anywhere else; point to this file.
@@ -19,13 +19,13 @@ This repository is the club's website. This file is the one set of instructions 
 
 ## Rules
 
-1. **Facts come from the club or the member.** Never invent quotes, testimonials, results, dates, awards, rankings or bios. If something is missing, use a placeholder in square brackets, for example `[Member tagline — to be supplied]`.
+1. **Facts come from the club or the member.** Never invent quotes, testimonials, results, dates, awards, rankings or bios. If something is missing, leave the field empty. The site hides what isn't there, and the build stops if a note like `[to be supplied]` reaches a page.
 2. **No prices or dollar amounts anywhere.** Questions about cost get "Ask us about membership."
 3. **Public business facts only.** No personal phone numbers, emails or home addresses on pages. People reach members through the inquiry forms.
 4. **No secrets in the repository.** No passwords, API keys or tokens, not even in comments. The form-delivery key and the list of people who get form emails live in Cloudflare's settings.
-5. **Sample text stays labeled** (`sample: true`) until the member supplies or approves the real copy.
+5. **Drafts stay unpublished.** `sample: true` keeps a post or member copy off the site. Change it to `false` only when the member supplied or approved the copy.
 6. **Keep the club's marlin logo as it is.** Don't redraw, recolor or crop into the mark.
-7. **Leave `noindex` on.** Removing it is the launch decision, made by the club's leadership, not a routine edit.
+7. **Leave `listedInSearch` in `src/data/site.json` alone.** Turning it on is the launch decision, made by the club's leadership, not a routine edit.
 8. **Don't publish.** A change goes live only when a club admin approves the pull request and merges it.
 
 ## Finish every change
@@ -41,3 +41,4 @@ This repository is the club's website. This file is the one set of instructions 
 | 1.0 | 2026-12-01 | Major | Created for the AI-maintained setup: one instruction file for Codex and Claude Code, pointing to the site-maintenance skill. |
 | 1.1 | 2026-12-12 | Minor | Noted that events live in the data files, with the other club facts. |
 | 1.2 | 2026-12-30 | Minor | Forms now save entries and email the club. |
+| 1.3 | 2026-12-30 | Minor | Empty fields and drafts are hidden instead of labeled; the search setting moved to `src/data/site.json`. |
