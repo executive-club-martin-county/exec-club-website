@@ -1,6 +1,6 @@
 # Onboarding: running the club website with volunteers and AI
 
-**Version:** 1.3
+**Version:** 1.4
 **Last updated:** 2026-12-30
 
 For the club's website admins. It covers who owns what, how to add a volunteer, and how a change gets from a request to the live site. The AI instructions live in `AGENTS.md` and `.agents/skills/site-maintenance/SKILL.md`; this guide doesn't repeat them.
@@ -30,6 +30,10 @@ Two admins, so the site never depends on one person. Hand over the admin role in
 4. Send them the request recipe below.
 
 To remove a volunteer, delete them from **Collaborators**. Their past changes stay in the history.
+
+## Add or remove a club member
+
+Follow `MEMBERS.md`. It's one page.
 
 ## How a change happens
 
@@ -72,3 +76,4 @@ The member inquiry, guest visit and contact forms all post to `/api/inquiry`. Ea
 | 1.1 | 2026-12-01 | Minor | Recorded the preview setup: Bridge Ninja hosts it until handover, the repository is public, and `main` requires a pull request. |
 | 1.2 | 2026-12-30 | Minor | Forms are live: where entries are saved, who gets the emails and how to change it. |
 | 1.3 | 2026-12-30 | Minor | The club's own GitHub organization and Cloudflare account are set up; Bridge Ninja holds them until handover. |
+| 1.4 | 2026-12-30 | Minor | Added the pointer to `MEMBERS.md`. |

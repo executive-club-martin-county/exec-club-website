@@ -1,4 +1,4 @@
-**Version:** 3.1
+**Version:** 3.2
 **Last updated:** 2026-12-30
 
 # Executive Club of Martin County: website
@@ -23,6 +23,7 @@ Volunteers change the site by asking an AI (Codex in ChatGPT, or Claude Code), w
 - `AGENTS.md`: the rules every AI follows. `CLAUDE.md` imports it, so Codex and Claude Code read the same file.
 - `.agents/skills/site-maintenance/SKILL.md`: how to add or update a member, a member page, a post, the presenter schedule, the club's facts, and events. `.claude/skills` links to the same folder. If a copy of this folder loses that link, recreate it with `ln -s ../.agents/skills .claude/skills`.
 - Events are a list in `src/data/events.json`. The Events page shows that list in order. A weekly event sets `weekly` to a day name; a one-day event sets `date` to `YYYY-MM-DD`. Leave off any detail the club has not supplied.
+- `MEMBERS.md`: one page on adding and removing members.
 - `ONBOARDING.md`: for club admins. It covers who owns what, adding a volunteer, and how a change goes from request to preview to live.
 
 A person can follow the same skill file by hand. Edit the data, then run the build.
@@ -86,11 +87,13 @@ These three pieces are planned only. The workflows are still being worked out, a
 ```
 README.md            this file
 AGENTS.md            rules for every AI that edits the site (CLAUDE.md imports it)
+MEMBERS.md           add or remove a member
 ONBOARDING.md        for club admins: ownership, volunteers, approvals
 .agents/skills/      site-maintenance skill (.claude/skills links here)
 package.json         npm run build / npm run serve (no dependencies)
 site/                the built site (generated; deploy this folder)
 src/build.mjs        the build plus its checks
+src/member.mjs       npm run member: adds or removes a member in one step
 src/data/            club, members, categories, open professions, presenters, events, site address and search setting
 src/content/         posts/*.md and members/*.md
 src/templates/       layout, pages, components, icons
@@ -114,3 +117,4 @@ migrations/          the form database table
 | 2.6 | 2026-12-30 | Minor | Forms save each entry in the club's Cloudflare database and email the club. |
 | 3.0 | 2026-12-30 | Major | Launch-ready: Preview labels, placeholders, sample posts, the comparison page and the pink demo are gone. Added the club's address, sitemap, link-preview image and one search setting. |
 | 3.1 | 2026-12-30 | Minor | Fonts are stored on the site; added a privacy page and search markup for members and articles. |
+| 3.2 | 2026-12-30 | Minor | Added `MEMBERS.md` and the member command. |

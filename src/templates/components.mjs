@@ -213,7 +213,7 @@ export function seatData(ctx) {
       page: u(`/members/${m.slug}/`),
       href: u(`/members/${m.slug}/`) + '#inquiry',
     })),
-    open: open.professions.map((p) => ({ name: p.name })),
+    open: open.professions.map((p) => ({ name: p.name, terms: [p.name, ...(p.keywords || [])].join(' ') })),
     guestHref: u('/events/#guest'),
     contactHref: u('/contact/'),
   };

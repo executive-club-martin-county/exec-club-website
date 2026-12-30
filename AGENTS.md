@@ -1,6 +1,6 @@
 # Executive Club of Martin County website: instructions for AI assistants
 
-**Version:** 1.4
+**Version:** 1.5
 **Last updated:** 2026-12-30
 
 This repository is the club's website. This file is the one set of instructions for every AI tool that edits it: Codex reads it directly, and Claude Code reads it through `CLAUDE.md`. Don't copy these rules anywhere else; point to this file.
@@ -9,6 +9,8 @@ This repository is the club's website. This file is the one set of instructions 
 
 1. Open `.agents/skills/site-maintenance/SKILL.md` and follow it. Open it by that path even if your tool didn't list it as a skill.
 2. Work on a new branch. Never commit to `main`.
+
+To add or remove a member, follow `MEMBERS.md`. Never write why a member left, anywhere in this repository. It's public.
 
 ## How the site works
 
@@ -43,3 +45,4 @@ This repository is the club's website. This file is the one set of instructions 
 | 1.2 | 2026-12-30 | Minor | Forms now save entries and email the club. |
 | 1.3 | 2026-12-30 | Minor | Empty fields and drafts are hidden instead of labeled; the search setting moved to `src/data/site.json`. |
 | 1.4 | 2026-12-30 | Minor | Member copy may restate facts from the member's own website, with the source named. |
+| 1.5 | 2026-12-30 | Minor | Pointed member changes to `MEMBERS.md`, and kept the reasons out of the public repository. |

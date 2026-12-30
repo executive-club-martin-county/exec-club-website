@@ -1,5 +1,5 @@
 {
-  "_source": "Open professions from the club's website (Nov 30, 2026). When a new member joins, remove their profession from this list.",
+  "_source": "Open professions from the club's website (Nov 30, 2026). Adding or removing a member updates this list (see MEMBERS.md). Optional: keywords (search helpers, never shown) and featured (true puts a newly open seat first on the home page).",
   "professions": [
     { "name": "Architect" },
     { "name": "Acupuncture" },
@@ -12,6 +12,7 @@
     { "name": "Dentist" },
     { "name": "Direct mail company" },
     { "name": "Equipment leasing" },
+    { "name": "Family law attorney", "keywords": ["family lawyer", "divorce"], "featured": true },
     { "name": "Flooring" },
     { "name": "Florist" },
     { "name": "Granite company" },

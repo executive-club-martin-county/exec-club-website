@@ -34,7 +34,8 @@ export function home(ctx) {
   const openNames = open.professions.map((p) => p.name);
   // One to four open seats close the chart so its rows of four come out even; the last cell counts the rest.
   const fill = (4 - ((members.length + 1) % 4)) % 4 || 4;
-  const teaserOpen = ['Architect', 'Dentist', 'Florist', 'Photographer'].filter((n) => openNames.includes(n)).slice(0, fill);
+  // A seat marked "featured" (one that just opened) goes first.
+  const teaserOpen = [...new Set([...open.professions.filter((p) => p.featured).map((p) => p.name), 'Architect', 'Dentist', 'Florist', 'Photographer'])].filter((n) => openNames.includes(n)).slice(0, fill);
   // On phones the chart shows the first PHONE_SEATS members, a "see every member" cell and two open seats.
   const PHONE_SEATS = 8;
   const PHONE_OPEN = 2;
