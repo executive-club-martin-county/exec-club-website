@@ -3,7 +3,7 @@ name: site-maintenance
 description: Make routine edits to the Executive Club of Martin County website (add, update or remove a member, a member page, a resource center post, the presenter schedule, meeting facts, open professions, or events), check the build, and open a pull request for an admin to approve. Use for any change a club volunteer asks for.
 ---
 
-**Version:** 1.4
+**Version:** 1.5
 **Last updated:** 2026-12-30
 
 # Site maintenance
@@ -82,6 +82,7 @@ Body in markdown: ## headings, paragraphs, - lists, 1. lists, **bold**, *italic*
 - `recap: true` makes it a presentation recap. `type: spotlight` makes it a member spotlight. Leave both out for an article.
 - `category` is a slug from `categories.json`; `author` is a member slug. Lower `order` numbers list first.
 - Links starting with `/` are site links and are made relative automatically.
+- `note` is an optional line shown in a box near the top. A post about taxes, law, money or health needs one that says it's general information and to talk with a professional. Check each rule or number against an official page, and list those pages under a `## Sources` heading at the end with the date you checked.
 - A recap tells what the member presented, in a friendly, local, non-salesy voice. Use only what the member said or supplied.
 
 ### Presenter schedule
@@ -126,3 +127,4 @@ Commit, push the branch and open a pull request. In the description, write one o
 | 1.2 | 2026-12-30 | Minor | Missing facts are left empty and hidden instead of shown as placeholders. |
 | 1.3 | 2026-12-30 | Minor | Added `goesBy`, `photo` and `source`, and a reminder to check titles. |
 | 1.4 | 2026-12-30 | Minor | Adding or removing a member is one command that also updates the open seat; the steps are in `MEMBERS.md`. |
+| 1.5 | 2026-12-30 | Minor | Posts about taxes, law, money or health carry a note and a Sources list. |

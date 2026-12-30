@@ -7,6 +7,7 @@ date: 2026-12-09
 sample: false
 recap: true
 excerpt: Four Executive Club members, covering taxes, payroll, retirement and estate planning, took questions at the December 9 breakfast panel. Here is what they said to do before the year ends.
+note: This is general information, not tax, legal or financial advice. The rules have limits and exceptions, and they change. Talk with your own CPA or attorney about your situation before you act.
 ---
 <video controls playsinline preload="metadata" poster="/assets/img/dont-wait-till-january-poster.jpg" style="width:100%;height:auto">
 <source src="https://pub-d835dd6cf8ab4206b0522758174dfb05.r2.dev/Exec-Club-Dont-Wait-Till-January-Video-DRAFT-v4.mp4" type="video/mp4">
@@ -37,11 +38,11 @@ Chuck brought the new tax law and a long list. What makes it a December list is 
 
 If you're 65 or older, there's an extra deduction per person whether you itemize or not. It starts shrinking once your income passes a set limit, which is higher for a couple. Finally, a birthday perk that isn't a free dessert.
 
-If your people earn tips or overtime, they can now deduct tips, up to a yearly cap. Overtime has its own cap, higher on a joint return, and only the premium counts, the “half” in time-and-a-half.
+If your people earn tips or overtime, they can now deduct tips, up to a yearly cap, if their job is on the IRS list of tipped work. Overtime has its own cap, higher on a joint return, and only the premium counts, the “half” in time-and-a-half.
 
-Three more to ask about. The cap on deducting state and local taxes is higher for 2026 and drops back to the old, lower cap in 2030. Florida has no state income tax, but Chuck's point was that sales tax counts: “If you're itemizing and you keep track of your sales tax, it's deductible.” Car-loan interest is now deductible, up to an annual cap, if the car is new, for personal use and assembled in the U.S. Leases and used cars don't count. And the 1099 threshold went up for payments made in 2026, so somebody you paid just under the new threshold this year doesn't need one.
+Three more to ask about. The cap on deducting state and local taxes is higher for 2026 and drops back to the old, lower cap in 2030. Florida has no state income tax, but Chuck's point was that sales tax counts: “If you're itemizing and you keep track of your sales tax, it's deductible.” Car-loan interest is now deductible, up to an annual cap, if the car is new, for personal use and assembled in the U.S., and the loan was taken out after 2024. Leases and used cars don't count. And the 1099 threshold went up for payments made in 2026, so most contractors you paid less than the new amount this year don't need one.
 
-And one item on his list you can still act on this month: giving. Starting with 2026 gifts, you can deduct cash donations even if you don't itemize, up to a cap that doubles for married couples filing jointly. If you do itemize, only the giving above half a percent of your income counts now.
+And one item on his list you can still act on this month: giving. Starting with 2026 gifts, you can deduct cash donations to qualifying charities even if you don't itemize, up to a cap that doubles for married couples filing jointly. If you do itemize, only the giving above half a percent of your adjusted gross income counts now.
 
 ## If you sign the paychecks
 
@@ -72,7 +73,7 @@ You've got about three weeks. Sergio said the thing I'd tape to the fridge:
 ## Also came up in the room
 
 - **Required minimum distributions.** They generally begin at 73. If you take them, Chuck's advice is to pick the account on purpose. If one fund made 3 percent this year and the others made 7 and 12, “I would tell you to take it out of the three percent fund.” Per the IRS, you can total your IRA minimums and take them from any IRA. Each 401(k) generally has to cover its own.
-- **Roth money.** Contributions come out first, and they come out untaxed. A client of Sam's used that to pay off a large credit card balance at 12 to 14 percent. Sam called it “one of those unique scenarios.”
+- **Roth IRA money.** Contributions come out first, and they come out untaxed. A client of Sam's used that to pay off a large credit card balance at 12 to 14 percent. Sam called it “one of those unique scenarios.”
 - **Old 401(k)s.** “I think it's fair to roll it together,” Sam said, so you aren't tracking five statements. His one exception is a fund he loves that only one firm offers.
 - **Annuities.** With a variable annuity you can be “locked for eight years,” and of the fees Sam said, “that's really tough.” Fixed annuities, he said, “do have their purpose,” depending on where interest rates are.
 - **Trusts.** Kristi on a revocable trust: it “is you. It's your Social Security number,” and you can change it while you're alive. “When you pass, it becomes irrevocable.” An irrevocable trust is a one-way door. Chuck's version: “It's gone. I can't get it back.”
@@ -84,4 +85,17 @@ You've got about three weeks. Sergio said the thing I'd tape to the fridge:
 - **Estate planning:** Kristi Pitts, Esq., The Law Offices of Kristi Pitts, PLLC, kristipittslaw.com
 - **Payroll:** Sergio Nativi, Certified Payroll Advisors, LLC, certifiedpayrolladvisors.com
 
-*This is a recap of a panel discussion, not tax, legal or financial advice. Quotes are lightly edited from a recording. The rules above have income limits and exceptions, and they change. Talk to a professional about your own situation. Written by Robby Higgins, Bridge Ninja.*
+## Sources
+
+The tax rules in this article and the deduction limits in the video were checked against these pages on December 30, 2026.
+
+- **Tips, overtime, car loans and the extra deduction at 65:** [IRS fact sheet on the new deductions](https://www.irs.gov/newsroom/one-big-beautiful-bill-act-tax-deductions-for-working-americans-and-seniors)
+- **State, local and sales taxes:** [IRS Topic 503](https://www.irs.gov/taxtopics/tc503) and [the law on the cap through 2030](https://www.law.cornell.edu/uscode/text/26/164)
+- **Giving to charity:** [IRS Topic 506](https://www.irs.gov/taxtopics/tc506) and [the law on the half-percent floor](https://www.law.cornell.edu/uscode/text/26/170)
+- **Checking a charity:** [IRS Tax Exempt Organization Search](https://apps.irs.gov/app/eos/) and [how a nonprofit loses its status](https://www.irs.gov/charities-non-profits/automatic-revocation-of-exemption)
+- **1099 threshold:** [IRS instructions for Forms 1099-MISC and 1099-NEC](https://www.irs.gov/instructions/i1099mec)
+- **Overtime on the W-2:** [IRS instructions for Forms W-2 and W-3](https://www.irs.gov/instructions/iw2w3)
+- **Required minimum distributions:** [IRS questions and answers](https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs)
+- **Roth IRA withdrawals:** [IRS Publication 590-B](https://www.irs.gov/publications/p590b)
+
+*This is a recap of a panel discussion. Quotes are lightly edited from a recording. Written by Robby Higgins, Bridge Ninja.*
