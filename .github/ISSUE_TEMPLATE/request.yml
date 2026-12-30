@@ -1,0 +1,26 @@
+name: Request a change
+description: Ask for a change to the website without editing it yourself.
+title: "Request: "
+body:
+  - type: markdown
+    attributes:
+      value: "**This page is public.** Leave out personal phone numbers, emails, home addresses, prices and the reason a member left."
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Say it in plain words. Include names, dates and links exactly as they should appear.
+      placeholder: "Add an event: Tuesday Social, February 9, 5:30 to 7:30 PM, at Culture Shift."
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Which page is it on?
+  - type: input
+    id: source
+    attributes:
+      label: Where did the information come from?
+      placeholder: "The member, the club's president, the member's own website"
+    validations:
+      required: true

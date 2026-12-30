@@ -3,7 +3,7 @@
 //   npm run member -- list
 //   npm run member -- add --name "Jane Doe" --business "Doe Florist" --category "Florist" --group community-family --town Stuart
 //   npm run member -- remove "Jane Doe"
-// The plain-English guide is MEMBERS.md.
+// The plain-English guides are docs/guides/add-a-member.md and remove-a-member.md.
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -132,7 +132,7 @@ export function addMember(src, d) {
     done.push(`Closed the seat: ${fills}.`);
   } else done.push(`"${fills}" wasn't on the open professions list. If it's there under another name, take that name off the list in src/data/open-professions.json.`);
   if (!photo) done.push('No photo yet, so their initials show.');
-  done.push(`No page copy yet. To add some, create src/content/members/${slug}.md (see the site-maintenance skill).`);
+  done.push(`No page copy yet. To add some, create src/content/members/${slug}.md (see docs/guides/update-a-member.md).`);
   return done;
 }
 
@@ -153,7 +153,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const done = action === 'add' ? addMember(src, options) : removeMember(src, words.join(' '), options);
       console.log(done.map((x) => `- ${x}`).join('\n') + '\n');
       process.exitCode = spawnSync(process.execPath, [join(src, 'build.mjs')], { stdio: 'inherit' }).status;
-    } else stop('Use "list", "add" or "remove". See MEMBERS.md.');
+    } else stop('Use "list", "add" or "remove". See docs/guides/add-a-member.md.');
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

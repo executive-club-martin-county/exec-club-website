@@ -1,5 +1,5 @@
 {
-  "_source": "content/MEMBERS.md, the club's public directory as read Nov 30, 2026. Public business facts only: no emails, phones, or street addresses. To add or remove a member, see MEMBERS.md.",
+  "_source": "The club's public directory as read Nov 30, 2026. Public business facts only: no emails, phones, or street addresses. To add or remove a member, see docs/guides.",
   "_fields": "slug (URL name), photo (optional: a square headshot in src/assets/img/members, written as img/members/<slug>.jpg), name, business, category (as listed), searchAs (optional: the profession in the words people type into Google, used only in the page title), group (a slug from categories.json), title (or null), town, website (full URL or null), websiteLabel, websiteNote (or null), keywords (search helpers, never shown)",
   "members": [
     {
