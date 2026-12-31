@@ -3,8 +3,8 @@ title: Give or remove access
 ask: Set Tom up so he can edit the website
 who: admin
 covers:
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Give or remove access
 
@@ -34,8 +34,8 @@ You need to be an owner of the club's GitHub organization. The volunteer needs a
 
 | Role | GitHub | Cloudflare |
 |---|---|---|
-| Volunteer: asks for changes | Write | None |
-| Admin: approves changes | Owner | Super Administrator |
+| Volunteer: asks for changes. GitHub won't let them publish. | Write | None |
+| Admin: approves and publishes changes | Owner | Super Administrator |
 
 Keep two admins at all times, so the site never depends on one person. Every admin needs two-factor login.
 
@@ -53,3 +53,4 @@ Keep two admins at all times, so the site never depends on one person. Every adm
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Moved here from ONBOARDING.md. |
+| 1.1 | 2026-12-31 | GitHub now lets only admins publish. |

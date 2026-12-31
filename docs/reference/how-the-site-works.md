@@ -1,6 +1,6 @@
 ---
 title: How the site works
-version: 1.1
+version: 1.2
 checked: 2026-12-31
 ---
 # How the site works
@@ -43,6 +43,8 @@ site/                the finished site (made by the build, never edited)
 You need Node 18 or newer and nothing else. GitHub runs `npm run check` on every pull request and won't merge one until it passes.
 
 That rule is in the repository's **Settings** → **Rules**, and it looks for a job named `check`. If you rename the job in `.github/workflows/check.yml`, change the rule too, or nothing can be merged.
+
+A second setting, in **Settings** → **Branches**, sends every change to `main` through a pull request and lets only admins merge it.
 
 ## What stops the build
 
@@ -95,3 +97,4 @@ Small capitals are used only for real labels: the logo lockup, table headers, fo
 |---|---|---|
 | 1.0 | 2026-12-30 | Moved here from README.md. |
 | 1.1 | 2026-12-31 | GitHub now requires the check. |
+| 1.2 | 2026-12-31 | Where the admin-only setting is. |
