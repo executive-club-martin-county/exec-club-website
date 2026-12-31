@@ -7,8 +7,8 @@ covers:
 - src/templates/layout.mjs
 - src/templates/components.mjs
 - src/assets/css/site.css
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Change a page or the design
 
@@ -21,7 +21,7 @@ Most requests are facts or words, and have their own guide. Use this one for pag
 
 ## Steps
 
-1. Say back what will change and which pages it touches. Get a yes before you edit.
+1. Say back what will change, which pages it touches, and who it's for. See [Who the site is for](../reference/who-its-for.md). If it works against that page, say so and suggest a better place. Get a yes before you edit.
 2. Page wording and layout are in `src/templates/pages.mjs`. Shared pieces, such as cards and forms, are in `src/templates/components.mjs`. The header, footer and search tags are in `src/templates/layout.mjs`. Styles are in `src/assets/css/site.css`.
 3. Reuse the colors, type and components that are already there. Don't add a library, a font or anything loaded from another website.
 4. For a new page, also add it to the page list in `src/build.mjs`. Add it to the menu only if the admin asks.
@@ -43,3 +43,4 @@ Most requests are facts or words, and have their own guide. Use this one for pag
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. |
+| 1.1 | 2026-12-31 | Step 1 asks who the change is for. |
