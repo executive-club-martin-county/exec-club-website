@@ -1,5 +1,5 @@
 {
-  "_source": "Open professions from the club's website (Nov 30, 2026). Adding or removing a member updates this list (see MEMBERS.md). Optional: keywords (search helpers, never shown) and featured (true puts a newly open seat first on the home page).",
+  "_source": "Open professions from the club's website (Nov 30, 2026). Adding or removing a member updates this list (see docs/guides). Optional: keywords (search helpers, never shown) and featured (true puts a newly open seat first on the home page).",
   "professions": [
     { "name": "Architect" },
     { "name": "Acupuncture" },

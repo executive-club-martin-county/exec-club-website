@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync
 import { dirname, join, resolve, relative, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFrontMatter, renderMarkdown, wordCount } from './lib/markdown.mjs';
-import { describeEvent, formatIsoDate } from './lib/events.mjs';
+import { describeEvent, formatIsoDate, minutes } from './lib/events.mjs';
 import { isPlaceholder } from './lib/html.mjs';
 import { layout } from './templates/layout.mjs';
 import * as P from './templates/pages.mjs';
@@ -91,6 +91,18 @@ if (!Array.isArray(events)) {
       problems.push(`events.json: ${name} needs a title, a time, and either "weekly" (a day name, such as "Wednesday") or "date" (YYYY-MM-DD), but not both. "place", if you set it, is a place name.`);
     }
   });
+}
+// The breakfast is described in club.json, in events.json and in articles. They have to agree.
+const { day, time } = club.meeting;
+if (minutes(time) === null) problems.push(`club.json: the meeting time "${time}" must look like "7:30 AM"`);
+for (const e of Array.isArray(events) ? events : []) {
+  if (e.title === 'Weekly breakfast' && (e.weekly !== day || !String(e.time).startsWith(`${time.replace(/ [AP]M$/, '')} to `))) {
+    problems.push(`The breakfast is ${day} at ${time} in club.json, but ${e.weekly}, ${e.time} in events.json. Make them match.`);
+  }
+}
+for (const post of posts) {
+  const said = /\b(?:every|each) \w+day at (\d{1,2}:\d{2} [AP]M)/i.exec(post.md);
+  if (said && said[1] !== time) problems.push(`${post.slug}.md says breakfast is at ${said[1]}, but club.json says ${time}. Make them match.`);
 }
 if (!Array.isArray(panels)) {
   problems.push('panels.json: "panels" must be a list');

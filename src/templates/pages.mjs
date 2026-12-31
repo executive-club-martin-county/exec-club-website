@@ -1,6 +1,6 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
-import { describeEvent, formatIsoDate } from '../lib/events.mjs';
+import { describeEvent, formatIsoDate, minutes } from '../lib/events.mjs';
 import { esc, isPlaceholder, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
@@ -101,7 +101,7 @@ export function home(ctx) {
   <div class="hero-water">
     <div class="glitter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="wrap hero-credits">
-      <p class="credit"><span class="credit-label">Next breakfast</span><span class="credit-main"><span data-next-breakfast>${esc(m.day)}</span>, ${esc(m.time)}</span>Guests are welcome. <a href="${u('/events/#guest')}">Request a guest visit</a></p>
+      <p class="credit"><span class="credit-label">Next breakfast</span><span class="credit-main"><span data-next-breakfast="${minutes(m.time)}">${esc(m.day)}</span>, ${esc(m.time)}</span>Guests are welcome. <a href="${u('/events/#guest')}">Request a guest visit</a></p>
       <p class="credit"><span class="credit-label">Where</span><span class="credit-main">${esc(m.venue)}</span>${esc(m.street)}, ${esc(m.city)}. <a href="${esc(m.mapsUrl)}" rel="noopener">Get directions</a></p>
     </div>
   </div>

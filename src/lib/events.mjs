@@ -65,3 +65,9 @@ export function describeEvent(event) {
     place,
   };
 }
+
+/** "7:30 AM" as minutes after midnight, or null when it isn't a time. */
+export function minutes(time) {
+  const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(time || '');
+  return m ? (Number(m[1]) % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + Number(m[2]) : null;
+}

@@ -3,11 +3,11 @@
 //   npm run member -- list
 //   npm run member -- add --name "Jane Doe" --business "Doe Florist" --category "Florist" --group community-family --town Stuart
 //   npm run member -- remove "Jane Doe"
-// The plain-English guide is MEMBERS.md.
+// The plain-English guides are docs/guides/add-a-member.md and remove-a-member.md.
 
 import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { dirname, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseFrontMatter } from './lib/markdown.mjs';
 
@@ -25,6 +25,7 @@ const files = (src) => ({
   members: join(src, 'data/members.json'),
   open: join(src, 'data/open-professions.json'),
   presenters: join(src, 'data/presenters.json'),
+  panels: join(src, 'data/panels.json'),
   categories: join(src, 'data/categories.json'),
   redirects: join(src, 'static/_redirects'),
   posts: join(src, 'content/posts'),
@@ -49,8 +50,10 @@ export function removeMember(src, who, { seat, articles } = {}) {
   const member = found[0];
   const posts = readdirSync(f.posts).filter((file) => file.endsWith('.md')).map((file) => ({ path: join(f.posts, file), text: readFileSync(join(f.posts, file), 'utf8') }));
   const theirs = posts.filter((p) => parseFrontMatter(p.text).data.author === member.slug);
+  const slugOf = (p) => parseFrontMatter(p.text).data.slug || basename(p.path, '.md');
+  const onPanel = read(f.panels).panels.filter((panel) => theirs.some((p) => slugOf(p) === panel.post));
   if (theirs.length && !articles) {
-    stop(`${member.name} is the author of: ${theirs.map((p) => `"${parseFrontMatter(p.text).data.title}"`).join(', ')}. Ask the admin, then add --articles remove (take them down) or --articles <another member's slug> (keep them under that name). Nothing was changed.`);
+    stop(`${member.name} is the author of: ${theirs.map((p) => `"${parseFrontMatter(p.text).data.title}"`).join(', ')}. Ask the admin, then add --articles remove (take them down) or --articles <another member's slug> (keep them under that name).${onPanel.length ? ' One of them is a panel page, with its video. Taking it down removes the other speakers too.' : ''} Nothing was changed.`);
   }
   if (theirs.length && articles !== 'remove' && !data.members.some((m) => m.slug === articles && m !== member)) stop(`--articles must be "remove" or another member's slug, not "${articles}". Nothing was changed.`);
 
@@ -64,6 +67,11 @@ export function removeMember(src, who, { seat, articles } = {}) {
   for (const p of theirs) {
     if (articles === 'remove') rmSync(p.path);
     else writeFileSync(p.path, p.text.replace(/^author:.*$/m, `author: ${articles}`));
+  }
+  if (articles === 'remove' && onPanel.length) {
+    const file = read(f.panels);
+    writeFileSync(f.panels, JSON.stringify({ ...file, panels: file.panels.filter((panel) => !onPanel.some((o) => o.slug === panel.slug)) }, null, 2) + '\n');
+    done.push('Took down their panel page.');
   }
   if (theirs.length) done.push(articles === 'remove' ? `Took down ${theirs.length} of their articles.` : `Moved ${theirs.length} of their articles to ${articles}.`);
 
@@ -132,7 +140,7 @@ export function addMember(src, d) {
     done.push(`Closed the seat: ${fills}.`);
   } else done.push(`"${fills}" wasn't on the open professions list. If it's there under another name, take that name off the list in src/data/open-professions.json.`);
   if (!photo) done.push('No photo yet, so their initials show.');
-  done.push(`No page copy yet. To add some, create src/content/members/${slug}.md (see the site-maintenance skill).`);
+  done.push(`No page copy yet. To add some, create src/content/members/${slug}.md (see docs/guides/update-a-member.md).`);
   return done;
 }
 
@@ -153,7 +161,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const done = action === 'add' ? addMember(src, options) : removeMember(src, words.join(' '), options);
       console.log(done.map((x) => `- ${x}`).join('\n') + '\n');
       process.exitCode = spawnSync(process.execPath, [join(src, 'build.mjs')], { stdio: 'inherit' }).status;
-    } else stop('Use "list", "add" or "remove". See MEMBERS.md.');
+    } else stop('Use "list", "add" or "remove". See docs/guides/add-a-member.md.');
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;
