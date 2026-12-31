@@ -1,6 +1,6 @@
 ---
 title: Decisions
-version: 1.1
+version: 1.2
 checked: 2026-12-31
 ---
 # Decisions
@@ -13,6 +13,7 @@ Choices already made, and why. Don't undo one as part of another request. If som
 | The repository is public | On GitHub's free plan, the approval rules can only be enforced on a public repository. The site is public anyway. | Dec 1, 2026 |
 | The guides live with the website, not in a second repository | An AI reads the instructions in the repository it has open. A change and its guide are also approved together, so they can't drift apart. | Dec 30, 2026 |
 | GitHub won't publish a change until `check` passes, and only an admin can override it | Broken links and private details get caught without anyone having to remember. The override keeps a GitHub outage from freezing the site. | Dec 31, 2026 |
+| Only a club admin can publish a change | The guides promised it, and now GitHub enforces it. Volunteers can propose anything without risk to the live site. | Dec 31, 2026 |
 | A guide that may be out of date is a reminder, not a block | A harmless code edit shouldn't stop a volunteer | Dec 31, 2026 |
 | No prices anywhere | Membership cost is a conversation. Pages say "Ask us about membership." | Dec 1, 2026 |
 | Forms save first, then email | A lead is never lost to a spam folder | Dec 30, 2026 |
@@ -33,3 +34,4 @@ Don't build these as part of another request.
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. The plans came from README.md. |
 | 1.1 | 2026-12-31 | Added the required check and the guide reminder. |
+| 1.2 | 2026-12-31 | Added admin-only publishing. |
