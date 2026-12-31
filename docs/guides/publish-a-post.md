@@ -5,8 +5,8 @@ who: anyone
 covers:
 - src/content/posts
 - src/data/panels.json
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Publish an article or recap
 
@@ -14,6 +14,7 @@ Articles, presentation recaps and member spotlights are in the Resource center. 
 
 ## Before you start
 
+- The question a local would ask that this answers. See [Who the site is for](../reference/who-its-for.md).
 - What was said or sent: notes, a transcript or the member's own draft
 - Who it's from (a current member)
 - The date
@@ -61,3 +62,4 @@ Articles, presentation recaps and member spotlights are in the Resource center. 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Moved here from the site-maintenance skill. |
+| 1.1 | 2026-12-31 | Start from the question a local would ask. |

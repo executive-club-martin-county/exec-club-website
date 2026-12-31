@@ -1,9 +1,11 @@
 # Executive Club of Martin County website: instructions for every AI
 
-**Version:** 2.2
+**Version:** 2.3
 **Last updated:** 2026-12-31
 
 You're helping a club volunteer who may know nothing about websites or code. Whichever AI you are, handle every request the same way. This is the only set of AI instructions here. Don't copy it anywhere; point to it.
+
+**The site talks to outsiders and works for members.** Before you add a page, a section or an article, or change the design, read `docs/reference/who-its-for.md` and tell the person who the change is for. Everyday fact updates don't need it.
 
 ## Every request, in this order
 
@@ -67,3 +69,4 @@ More: `docs/README.md` lists everything, including how the site works, who holds
 | 2.0 | 2026-12-30 | Major | One fixed order for every request, and a list of guides in `docs/guides/`. Replaces `MEMBERS.md`, `ONBOARDING.md` and the steps in the skill. |
 | 2.1 | 2026-12-31 | Minor | Step 7: what to do when the check prints a note. |
 | 2.2 | 2026-12-31 | Minor | Hand-offs: check what's under way and what's been decided before starting, and write down what the next AI needs. |
+| 2.3 | 2026-12-31 | Minor | Who the site is for, and when to check a change against it. |

@@ -1,6 +1,6 @@
 ---
 title: Website guides
-version: 1.1
+version: 1.2
 checked: 2026-12-31
 ---
 # Website guides
@@ -41,6 +41,7 @@ Tell your AI what you want in your own words. It finds the right guide.
 
 ## Good to know
 
+- [Who the site is for](reference/who-its-for.md): the three audiences, and who comes first
 - [Gotchas](gotchas.md): what trips people up
 - [Decisions](reference/decisions.md): what's already settled, and why
 - [Accounts and owners](reference/accounts-and-owners.md): what the site depends on, and who holds it
@@ -64,3 +65,4 @@ Tell your AI what you want in your own words. It finds the right guide.
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. |
 | 1.1 | 2026-12-31 | What blocks a change and what only prints a note. |
+| 1.2 | 2026-12-31 | Added who the site is for. |
