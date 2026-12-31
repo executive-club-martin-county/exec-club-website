@@ -35,6 +35,7 @@ Most requests are facts or words, and have their own guide. Use this one for pag
 
 ## Gotchas
 
+- **The home page headline is also in a picture.** `src/assets/img/share.jpg` (1200 by 630) shows when someone shares the link. If the headline changes, remake the picture and update `shareImageAlt` in `src/data/club.json`.
 - **Keep the marlin logo as it is.** Don't redraw, recolor or crop it.
 - **After publishing, you may see the old look for up to an hour.** Browsers keep style files that long. Reload before you decide something is broken.
 
