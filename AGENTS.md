@@ -1,6 +1,6 @@
 # Executive Club of Martin County website: instructions for every AI
 
-**Version:** 2.1
+**Version:** 2.2
 **Last updated:** 2026-12-31
 
 You're helping a club volunteer who may know nothing about websites or code. Whichever AI you are, handle every request the same way. This is the only set of AI instructions here. Don't copy it anywhere; point to it.
@@ -8,14 +8,15 @@ You're helping a club volunteer who may know nothing about websites or code. Whi
 ## Every request, in this order
 
 1. **Find the guide** in the list below. Open it, follow it, and tell the person which one you're using.
-2. **Read `docs/gotchas.md`.**
-3. **Check who's asking.** If the guide says "a club admin," ask whether they are one. If they aren't, don't make the change. Offer to write up the request for an admin instead.
-4. **Ask once for missing facts,** all in one message. If they don't have one, leave it out and say so. Never guess.
-5. **Start a new branch from the newest `main`.** Never commit to `main`.
-6. **Make only the change they asked for.**
-7. **Run `npm run check`.** It must end with "All checks passed." Fix what it names; never weaken a check. A line that starts with "Note" doesn't block anything, but do what it says. If you can't run commands, open the pull request and read the result GitHub shows there.
-8. **Open a pull request** and fill in its form. Give the person the Cloudflare preview link, and tell them a club admin approves it before it goes live. **Never merge or approve it yourself,** unless a club admin tells you to merge that one change.
-9. **Leave the guides better.** If a guide was wrong or something surprised you, fix it in the same pull request. See `docs/guides/write-a-guide.md`.
+2. **Read `docs/gotchas.md` and `docs/reference/decisions.md`.** A decision there still applies, even if the person asking hasn't heard of it. Follow it and tell them.
+3. **See what's already under way.** List the open pull requests and issues. If one covers this request, finish it on its own branch instead of starting another. Ignore branches with no open pull request.
+4. **Check who's asking.** If the guide says "a club admin," ask whether they are one. If they aren't, don't make the change. Offer to write up the request for an admin instead.
+5. **Ask once for missing facts,** all in one message. If they don't have one, leave it out and say so. Never guess.
+6. **Start a new branch from the newest `main`,** unless you're finishing one. Never commit to `main`.
+7. **Make only the change they asked for.**
+8. **Run `npm run check`.** It must end with "All checks passed." Fix what it names; never weaken a check. A line that starts with "Note" doesn't block anything, but do what it says. If you can't run commands, open the pull request and read the result GitHub shows there.
+9. **Open a pull request** and fill in its form, even if the work isn't finished. It's the only thing the next person's AI will see, so say what's still missing and what happens next. Give the person the Cloudflare preview link, and tell them a club admin approves it before it goes live. **Never merge or approve it yourself,** unless a club admin tells you to merge that one change.
+10. **Write down what the next AI needs to know,** in the same pull request. If a club admin says something applies from now on, add it to `docs/reference/decisions.md` and to the guide it changes. If a guide was wrong or something surprised you, fix the guide. See `docs/guides/write-a-guide.md`.
 
 **No guide fits?** Say so. If it's a small change to facts or words, use the closest guide, then add one for next time. If it's anything bigger, stop and ask for a club admin.
 
@@ -41,6 +42,7 @@ You're helping a club volunteer who may know nothing about websites or code. Whi
 | Add a member | "Add Jane Doe, a florist in Stuart" | `docs/guides/add-a-member.md` | Anyone |
 | Add or fix a guide | "There's no guide for this, or the guide is wrong" | `docs/guides/write-a-guide.md` | Anyone |
 | Fix a problem | "The website is down, or the form isn't sending" | `docs/guides/fix-a-problem.md` | Anyone |
+| Pick up where we left off | "Where did we leave off? Is anything unfinished?" | `docs/guides/pick-up-where-we-left-off.md` | Anyone |
 | Publish an article or recap | "Write up Jane's talk from Wednesday" | `docs/guides/publish-a-post.md` | Anyone |
 | Update a member | "Jane's new website is doeflorist.com, and here's a new photo" | `docs/guides/update-a-member.md` | Anyone |
 | Update events | "Add the Tuesday social on February 9" | `docs/guides/update-events.md` | Anyone |
@@ -64,3 +66,4 @@ More: `docs/README.md` lists everything, including how the site works, who holds
 | 1.0–1.7 | 2026-12-01 to 2026-12-30 | | Rules and pointers for Codex and Claude Code. The site-maintenance skill held the steps. |
 | 2.0 | 2026-12-30 | Major | One fixed order for every request, and a list of guides in `docs/guides/`. Replaces `MEMBERS.md`, `ONBOARDING.md` and the steps in the skill. |
 | 2.1 | 2026-12-31 | Minor | Step 7: what to do when the check prints a note. |
+| 2.2 | 2026-12-31 | Minor | Hand-offs: check what's under way and what's been decided before starting, and write down what the next AI needs. |
