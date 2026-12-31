@@ -5,6 +5,10 @@
 
 **Still missing, or needs a decision:** none
 
+**Next step, and who it's waiting on:** a club admin reviews it
+
+**Decided along the way** (anything that applies from now on, also added to `docs/reference/decisions.md`): none
+
 **When to merge:** any time after approval
 
 **Before you ask for a review**

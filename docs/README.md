@@ -19,6 +19,7 @@ Tell your AI what you want in your own words. It finds the right guide.
 | "Add Jane Doe, a florist in Stuart" | [Add a member](guides/add-a-member.md) |
 | "There's no guide for this, or the guide is wrong" | [Add or fix a guide](guides/write-a-guide.md) |
 | "The website is down, or the form isn't sending" | [Fix a problem](guides/fix-a-problem.md) |
+| "Where did we leave off? Is anything unfinished?" | [Pick up where we left off](guides/pick-up-where-we-left-off.md) |
 | "Write up Jane's talk from Wednesday" | [Publish an article or recap](guides/publish-a-post.md) |
 | "Jane's new website is doeflorist.com, and here's a new photo" | [Update a member](guides/update-a-member.md) |
 | "Add the Tuesday social on February 9" | [Update events](guides/update-events.md) |
