@@ -44,7 +44,7 @@ const repo = () => {
   write('docs/README.md', `---\nchecked: 2027-01-01\n---\n${LIST}`);
   write('docs/guides/update-events.md', guide('Update events', '- src/data/events.json\n- src/member.mjs\n'));
   list();
-  return { root, write, read, edit, list, problems: (o = {}) => checkDocs(root, { changed: [], today: NOW, ...o }).problems.join('\n') };
+  return { root, write, read, edit, list, problems: (o = {}) => checkDocs(root, { changed: [], today: NOW, ...o }).problems.join('\n'), notes: (o = {}) => checkDocs(root, { changed: [], today: NOW, ...o }).notes.join('\n') };
 };
 
 test('a tidy set of guides passes', () => assert.equal(repo().problems(), ''));
@@ -73,12 +73,13 @@ test('a data file nobody wrote a guide for is caught', () => {
   assert.match(r.problems(), /src\/data\/sponsors\.json isn't in any guide/);
 });
 
-test('changed code needs a second look at its guide', () => {
+test('changed code asks for a second look at its guide, without blocking', () => {
   const r = repo();
   const later = { changed: ['src/member.mjs'], today: new Date('2027-03-01') };
-  assert.match(r.problems(later), /src\/member\.mjs changed\. Make sure docs\/guides\/update-events\.md is still right/);
-  r.edit('docs/guides/update-events.md', 'checked: 2027-01-01', 'checked: 2027-03-01');
+  assert.match(r.notes(later), /src\/member\.mjs changed\. Make sure docs\/guides\/update-events\.md is still right/);
   assert.equal(r.problems(later), '');
+  r.edit('docs/guides/update-events.md', 'checked: 2027-01-01', 'checked: 2027-03-01');
+  assert.equal(r.notes(later), '');
 });
 
 test('keeps personal contact details and silent edits out', () => {

@@ -4,8 +4,8 @@ ask: There's no guide for this, or the guide is wrong
 who: anyone
 covers:
 - src/docs.mjs
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Add or fix a guide
 
@@ -24,7 +24,7 @@ The guides stay good because fixing them is part of the job. Do it in the same p
    - `title`: the task, starting with a verb
    - `ask`: what a volunteer would really say
    - `who`: `anyone`, or `admin` if a club admin has to ask
-   - `covers`: the files it describes. When one of those code files changes, the check asks for a second look at the guide.
+   - `covers`: the files it describes. When one of those code files changes, the check prints a reminder to look at the guide again. It doesn't block the change.
    - `version` and `checked`: today's date, once you've done the steps yourself
 3. Keep the four sections: Before you start, Steps, Check, Gotchas. Stay under a page. Write for someone who has never seen a website's code.
 4. Add a row to the table at the bottom each time you change a guide, with the new version.
@@ -45,3 +45,4 @@ The guides stay good because fixing them is part of the job. Do it in the same p
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. |
+| 1.1 | 2026-12-31 | The second look at a guide is a reminder, not a block. |

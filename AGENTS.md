@@ -1,7 +1,7 @@
 # Executive Club of Martin County website: instructions for every AI
 
-**Version:** 2.0
-**Last updated:** 2026-12-30
+**Version:** 2.1
+**Last updated:** 2026-12-31
 
 You're helping a club volunteer who may know nothing about websites or code. Whichever AI you are, handle every request the same way. This is the only set of AI instructions here. Don't copy it anywhere; point to it.
 
@@ -13,7 +13,7 @@ You're helping a club volunteer who may know nothing about websites or code. Whi
 4. **Ask once for missing facts,** all in one message. If they don't have one, leave it out and say so. Never guess.
 5. **Start a new branch from the newest `main`.** Never commit to `main`.
 6. **Make only the change they asked for.**
-7. **Run `npm run check`.** It must end with "All checks passed." Fix what it names; never weaken a check. If you can't run commands, open the pull request and read the result GitHub shows there.
+7. **Run `npm run check`.** It must end with "All checks passed." Fix what it names; never weaken a check. A line that starts with "Note" doesn't block anything, but do what it says. If you can't run commands, open the pull request and read the result GitHub shows there.
 8. **Open a pull request** and fill in its form. Give the person the Cloudflare preview link, and tell them a club admin approves it before it goes live. **Never merge or approve it yourself,** unless a club admin tells you to merge that one change.
 9. **Leave the guides better.** If a guide was wrong or something surprised you, fix it in the same pull request. See `docs/guides/write-a-guide.md`.
 
@@ -63,3 +63,4 @@ More: `docs/README.md` lists everything, including how the site works, who holds
 |---|---|---|---|
 | 1.0–1.7 | 2026-12-01 to 2026-12-30 | | Rules and pointers for Codex and Claude Code. The site-maintenance skill held the steps. |
 | 2.0 | 2026-12-30 | Major | One fixed order for every request, and a list of guides in `docs/guides/`. Replaces `MEMBERS.md`, `ONBOARDING.md` and the steps in the skill. |
+| 2.1 | 2026-12-31 | Minor | Step 7: what to do when the check prints a note. |

@@ -1,7 +1,7 @@
 ---
 title: How the site works
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # How the site works
 
@@ -40,7 +40,9 @@ site/                the finished site (made by the build, never edited)
 | `npm run serve` | Shows the built site at http://127.0.0.1:8080. Needs Python 3. |
 | `npm run test` | The tests alone |
 
-You need Node 18 or newer and nothing else. GitHub runs `npm run check` on every pull request.
+You need Node 18 or newer and nothing else. GitHub runs `npm run check` on every pull request and won't merge one until it passes.
+
+That rule is in the repository's **Settings** → **Rules**, and it looks for a job named `check`. If you rename the job in `.github/workflows/check.yml`, change the rule too, or nothing can be merged.
 
 ## What stops the build
 
@@ -92,3 +94,4 @@ Small capitals are used only for real labels: the logo lockup, table headers, fo
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Moved here from README.md. |
+| 1.1 | 2026-12-31 | GitHub now requires the check. |

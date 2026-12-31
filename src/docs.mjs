@@ -115,7 +115,8 @@ export function checkDocs(root, { changed = changedFiles(root), today = new Date
     const fresh = iso(new Date(+today - DAY));
     for (const g of guides) {
       const code = g.covers.filter((c) => EXPLAINED.test(c) && changed.includes(c));
-      if (code.length && !changed.includes(g.path) && g.checked < fresh) problems.push(`${code.join(', ')} changed. Make sure ${g.path} is still right, then update its "checked" date.`);
+      // A reminder, not a problem: a harmless code edit shouldn't stop a volunteer.
+      if (code.length && !changed.includes(g.path) && g.checked < fresh) notes.push(`${code.join(', ')} changed. Make sure ${g.path} is still right, then update its "checked" date.`);
     }
   } else notes.push("Couldn't compare with main, so nobody checked whether changed code still matches its guide.");
   return { problems, notes, count: guides.length };
@@ -125,7 +126,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   if (process.argv.includes('--check')) {
     const { problems, notes, count } = checkDocs(root);
-    for (const n of notes) console.log(`  Note: ${n}`);
+    for (const n of notes) console.log(process.env.GITHUB_ACTIONS ? `::warning title=Not blocking::${n}` : `  Note: ${n}`);
     if (problems.length) {
       console.error(`\n${problems.length} problem(s) in the guides:\n  ${problems.join('\n  ')}`);
       process.exit(1);

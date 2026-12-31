@@ -1,7 +1,7 @@
 ---
 title: Website guides
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Website guides
 
@@ -53,8 +53,8 @@ Tell your AI what you want in your own words. It finds the right guide.
 
 - Each task has one guide, and each fact has one home.
 - The list above is made from the guides themselves, so it can't miss one.
-- `npm run check` runs on every pull request. It fails if a link is broken, a guide names a file or command that doesn't exist, or a guide's code changed and nobody looked at the guide.
-- It also points out any guide nobody has checked in six months.
+- `npm run check` runs on every pull request, and GitHub won't publish a change until it passes. It fails if a link is broken, a guide names a file or command that doesn't exist, or something private such as a phone number is on a page.
+- It also prints notes, which don't block anything: when a guide's code changed and nobody looked at the guide, and when nobody has checked a guide in six months.
 - Whoever finds a mistake fixes it in the same pull request. See [Add or fix a guide](guides/write-a-guide.md).
 
 ---
@@ -62,3 +62,4 @@ Tell your AI what you want in your own words. It finds the right guide.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. |
+| 1.1 | 2026-12-31 | What blocks a change and what only prints a note. |
