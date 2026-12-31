@@ -1,5 +1,5 @@
 {
-  "_how_to_edit": "Add a row only when the club has confirmed it. Each row: when (\"January 20, 2027\"), type (\"member\" or \"nonprofit\"), member (a slug from members.json, or null), who (a name, when member is null), topic, recap (a post slug, or null). Move a row from upcoming to past after the talk. An empty list hides its section.",
+  "_how_to_edit": "This is the \"Who's speaking\" part of the Events page. Add a row only when the club has confirmed it. Each row: when (\"January 20, 2027\"), type (\"member\" or \"nonprofit\"), member (a slug from members.json, or null), who (a name, when member is null), topic, recap (a post slug, or null). Move a row from upcoming to past after the talk. An empty list hides its table.",
   "upcoming": [],
   "past": []
 }

@@ -5,12 +5,12 @@ who: anyone
 covers:
 - src/data/events.json
 - src/lib/events.mjs
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Update events
 
-The Events page (`/calendar/`) shows the list in `src/data/events.json`, top to bottom.
+The Events page (`/events/`) shows the list in `src/data/events.json`, top to bottom.
 
 ## Before you start
 
@@ -30,7 +30,7 @@ Copy an entry in `events` and change it:
 
 ## Check
 
-- The event shows on `/calendar/` with the right weekday. If the weekday surprises the person, the date is wrong.
+- The event shows on `/events/` with the right weekday. If the weekday surprises the person, the date is wrong.
 
 ## Gotchas
 
@@ -43,3 +43,4 @@ Copy an entry in `events` and change it:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Moved here from the site-maintenance skill. |
+| 1.1 | 2026-12-31 | The Events page moved to `/events/`. |
