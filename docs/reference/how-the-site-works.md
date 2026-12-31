@@ -1,6 +1,6 @@
 ---
 title: How the site works
-version: 1.2
+version: 1.3
 checked: 2026-12-31
 ---
 # How the site works
@@ -62,7 +62,7 @@ Publishing is an admin decision. Nothing in this repository publishes on its own
 - **From this repository (how the site runs):** Cloudflare Pages is connected to the repository, with build command `npm run build` and output directory `site`. Every pull request gets its own preview link, and merging to `main` publishes.
 - **Direct upload (no Git):** run the build, then upload the `site/` folder in Cloudflare → Workers & Pages → Create → Pages → Upload assets.
 
-`site/_headers` adds `X-Robots-Tag: noindex` to the `pages.dev` addresses, or to every response if the site is set to stay hidden. The build also writes `sitemap.xml` and `robots.txt`. `site/_redirects` sends the old site's `/our-members` and `/event-calendar` links to the new pages, and adds the short addresses `/network`, `/visit` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
+`site/_headers` adds `X-Robots-Tag: noindex` to the `pages.dev` addresses, or to every response if the site is set to stay hidden. The build also writes `sitemap.xml` and `robots.txt`. `site/_redirects` sends the old site's links, such as `/our-members` and `/code-of-conduct`, to the new pages. It also forwards pages that were combined, and adds the short addresses `/network` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
 
 ## Video
 
@@ -98,3 +98,4 @@ Small capitals are used only for real labels: the logo lockup, table headers, fo
 | 1.0 | 2026-12-30 | Moved here from README.md. |
 | 1.1 | 2026-12-31 | GitHub now requires the check. |
 | 1.2 | 2026-12-31 | Where the admin-only setting is. |
+| 1.3 | 2026-12-31 | Forwards for the combined pages. |

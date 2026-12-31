@@ -34,4 +34,4 @@ Anyone who has spent a morning on the St. Lucie River knows the best fishing rep
 
 Here's the new part. On this site, a presentation doesn't vanish when the plates are cleared. It becomes a short post in the member's industry category, linked to their own page. People searching for that kind of help find a trusted local pro and the club at the same time.
 
-Want to see who's up next? [Check the presenter schedule](/presenters/).
+Want to see who's up next? [See who's speaking](/events/#speakers).

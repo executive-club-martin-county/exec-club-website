@@ -8,11 +8,10 @@ import { icon } from './icons.mjs';
 export const NAV = [
   { key: 'network', label: 'The network', href: '/members/' },
   { key: 'membership', label: 'Membership', href: '/membership/' },
-  { key: 'referrals', label: 'How referrals work', href: '/how-referrals-work/' },
   { key: 'resources', label: 'Resource center', href: '/blog/' },
+  { key: 'events', label: 'Events', href: '/events/' },
   { key: 'about', label: 'About', href: '/about/' },
-  { key: 'calendar', label: 'Events', href: '/calendar/' },
-  { key: 'events', label: 'Visit a meeting', href: '/events/', cta: true },
+  { key: 'visit', label: 'Visit a meeting', href: '/visit/', cta: true },
 ];
 
 /**
@@ -108,12 +107,10 @@ ${keepTogether(page.body)}
         <h2>Explore</h2>
         <ul>
           <li><a href="${u('/members/')}">The Executive Network</a></li>
-          <li><a href="${u('/calendar/')}">Events</a></li>
           <li><a href="${u('/membership/')}">Membership</a></li>
-          <li><a href="${u('/how-referrals-work/')}">How referrals work</a></li>
           ${hasPosts ? `<li><a href="${u('/blog/')}">Resource center</a></li>` : ''}
-          <li><a href="${u('/presenters/')}">Presentations</a></li>
-          <li><a href="${u('/code-of-conduct/')}">Code of conduct</a></li>
+          <li><a href="${u('/events/')}">Events</a></li>
+          <li><a href="${u('/about/')}">About the club</a></li>
           <li><a href="${u('/contact/')}">Contact the club</a></li>
           <li><a href="${u('/privacy/')}">Privacy</a></li>
         </ul>

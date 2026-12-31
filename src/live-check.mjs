@@ -11,7 +11,7 @@ const MX = ['0 smtp.secureserver.net', '10 mailstore1.secureserver.net'];
 const MAIL = { smtp: 'smtp.secureserver.net', imap: 'imap.secureserver.net', pop: 'pop.secureserver.net', mail: 'pop.secureserver.net', webmail: 'webmail.secureserver.net', email: 'email.secureserver.net' };
 // Pages on the club's old website, and where each should land now.
 const OLD = {
-  '/our-members': '/members/', '/event-calendar': '/calendar/', '/code-of-conduct': '/code-of-conduct/', '/contact': '/contact/',
+  '/our-members': '/members/', '/event-calendar': '/events/', '/code-of-conduct': '/about/', '/contact': '/contact/',
   '/f/3-ways-to-verify-income-and-social-security-benefits': '/blog/',
 };
 

@@ -1,11 +1,19 @@
 # Old addresses on today's site, sent to their new pages so existing links keep working.
 /our-members      /members/   301
-/event-calendar   /calendar/  301
+/event-calendar   /events/    301
+/code-of-conduct    /about/#code-of-conduct  301
+/code-of-conduct/   /about/#code-of-conduct  301
 /blog/category    /blog/      302
 /f/*              /blog/      302
 # Short addresses for the new section names.
 /network          /members/   302
-/visit            /events/    302
 /resources        /blog/      302
+# Pages combined on 2026-12-31, before the club's own address moved here.
+/how-referrals-work    /about/#how-referrals-work  302
+/how-referrals-work/   /about/#how-referrals-work  302
+/calendar              /events/  302
+/calendar/             /events/  302
+/presenters            /events/#speakers  302
+/presenters/           /events/#speakers  302
 # Removed 2026-12-30
 /members/patrick-mcbride/*  /members/  302

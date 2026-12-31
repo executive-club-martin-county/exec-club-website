@@ -39,20 +39,7 @@
     "We maintain exclusivity within the group by admitting only one member per industry or profession.",
     "We focus on promoting one another's businesses rather than adhering to a highly structured and punitive set of rules."
   ],
-  "advantages": [
-    {
-      "title": "A noncompetitive room",
-      "text": "A noncompetitive, comfortable atmosphere and a spirit of camaraderie."
-    },
-    {
-      "title": "Direct access",
-      "text": "Direct access to people who may buy your product or service."
-    },
-    {
-      "title": "Weekly frequency",
-      "text": "Meetings often enough to keep your profile up and your participation real."
-    }
-  ],
+  "atmosphere": "Members get a noncompetitive, comfortable atmosphere, direct access to people who may buy their product or service, and meetings often enough to keep their profile up and their participation real.",
   "whyJoin": [
     {
       "title": "Exclusivity",
@@ -93,26 +80,22 @@
       "detail": "Not on the menu. There are none."
     }
   ],
-  "howItWorks": [
+  "howReferralsWork": [
     {
-      "title": "30-second commercials",
-      "text": "Each member gets a 30-second commercial every week."
+      "title": "One seat per profession",
+      "text": "We admit only one member per industry or profession. When the room hears \"payroll\" or \"roofing,\" everyone knows exactly who to send it to."
     },
     {
-      "title": "The weekly 10-minute presentation",
-      "text": "Every week except the first of the month, one member gives a 10-minute presentation about their business and the referrals they want."
+      "title": "A 30-second commercial",
+      "text": "Each member gives one every week, so the whole table stays current on what everyone does."
     },
     {
-      "title": "Nonprofit spotlight",
-      "text": "The first week of each month is reserved for a local nonprofit to share its work."
+      "title": "Ten minutes to go deeper",
+      "text": "Every week except the first of the month, one member gives a 10-minute presentation about their business and the referrals they want. The first week is reserved for a local nonprofit to share its work."
     },
     {
-      "title": "Member alerts",
-      "text": "Members hear about Chamber, Downtown Business Association, and other local events."
-    },
-    {
-      "title": "Social events",
-      "text": "Mixers, holiday gatherings, and other organizations' mixers and fundraisers."
+      "title": "A page that keeps working",
+      "text": "Between breakfasts, visitors find a member here and send an inquiry. The club passes it to that member. The form also asks who referred them, so the club knows who to thank."
     }
   ],
   "leadership": {
@@ -139,42 +122,15 @@
         "name": "[Name — to be confirmed]"
       }
     ],
-    "terms": "Officers serve January through December. Nominations happen at the first December meeting and elections at the second. The Executive Board is the four officers plus the immediate past President.",
+    "terms": "The President, Vice-President, Secretary and Treasurer serve January through December. Nominations happen at the first December meeting and elections at the second. The Executive Board is the four officers plus the immediate past President.",
     "qualityReview": "A Quality Review Committee (the board) handles any concerns about referral quality."
   },
   "conduct": [
-    {
-      "heading": "Every week",
-      "items": [
-        "Each member gets a 30-second commercial every week.",
-        "Every week except the first of the month, one member gives a 10-minute presentation about their business and the referrals they want.",
-        "The first week of each month is reserved for a local nonprofit to share its work."
-      ]
-    },
-    {
-      "heading": "Membership",
-      "items": [
-        "One member per profession.",
-        "Guests can attend up to three breakfasts before committing. A guest visit opens that profession's slot for consideration.",
-        "Applicants attend 3 meetings, submit an application with a deposit at the second, give a 5-minute presentation by the third, and then members vote by email."
-      ]
-    },
-    {
-      "heading": "Leadership",
-      "items": [
-        "President, Vice-President, Secretary, and Treasurer each serve January through December.",
-        "Nominations are taken at the first December meeting; elections are held at the second.",
-        "The Executive Board is the four officers plus the immediate past President.",
-        "A Quality Review Committee (the board) handles referral-quality concerns."
-      ]
-    },
-    {
-      "heading": "Social",
-      "items": [
-        "Social events include mixers, holiday gatherings, and other organizations' mixers and fundraisers.",
-        "There are no fines or penalties."
-      ]
-    }
+    "One member per profession.",
+    "Guests can attend up to three breakfasts before committing. A guest visit opens that profession's slot for consideration.",
+    "Applicants attend 3 meetings, submit an application with a deposit at the second, give a 5-minute presentation by the third, and then members vote by email.",
+    "Social events include mixers, holiday gatherings, and other organizations' mixers and fundraisers.",
+    "There are no fines or penalties."
   ],
   "guestVisits": "Guests can attend up to three breakfasts before committing. A guest visit opens that profession's slot for consideration.",
   "applicationSteps": [

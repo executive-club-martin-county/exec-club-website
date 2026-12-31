@@ -7,7 +7,7 @@ covers:
 - src/templates/layout.mjs
 - src/templates/components.mjs
 - src/assets/css/site.css
-version: 1.1
+version: 1.2
 checked: 2026-12-31
 ---
 # Change a page or the design
@@ -25,7 +25,7 @@ Most requests are facts or words, and have their own guide. Use this one for pag
 2. Page wording and layout are in `src/templates/pages.mjs`. Shared pieces, such as cards and forms, are in `src/templates/components.mjs`. The header, footer and search tags are in `src/templates/layout.mjs`. Styles are in `src/assets/css/site.css`.
 3. Reuse the colors, type and components that are already there. Don't add a library, a font or anything loaded from another website.
 4. For a new page, also add it to the page list in `src/build.mjs`. Add it to the menu only if the admin asks.
-5. Keep facts in the data files, not in the template.
+5. Keep facts in the data files, not in the template. Say each fact on the one page that needs it, and link there from the others.
 
 ## Check
 
@@ -44,3 +44,4 @@ Most requests are facts or words, and have their own guide. Use this one for pag
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. |
 | 1.1 | 2026-12-31 | Step 1 asks who the change is for. |
+| 1.2 | 2026-12-31 | Say each fact once. |

@@ -214,7 +214,7 @@ export function seatData(ctx) {
       href: u(`/members/${m.slug}/`) + '#inquiry',
     })),
     open: open.professions.map((p) => ({ name: p.name, terms: [p.name, ...(p.keywords || [])].join(' ') })),
-    guestHref: u('/events/#guest'),
+    guestHref: u('/visit/#guest'),
     contactHref: u('/contact/'),
   };
   return `<script type="application/json" id="seat-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;

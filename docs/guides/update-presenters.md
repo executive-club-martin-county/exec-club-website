@@ -4,12 +4,12 @@ ask: Jane is presenting on January 20
 who: anyone
 covers:
 - src/data/presenters.json
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Update the presenter schedule
 
-The Presentations page reads `src/data/presenters.json`. An empty list hides its section.
+"Who's speaking" on the Events page (`/events/`) reads `src/data/presenters.json`. An empty list hides its table.
 
 ## Before you start
 
@@ -32,7 +32,7 @@ After the talk, move the row to `past`. When the recap is published, set `recap`
 
 ## Check
 
-- The talk shows on the Presentations page, and on the member's own page.
+- The talk shows on the Events page, and on the member's own page.
 
 ## Gotchas
 
@@ -44,3 +44,4 @@ After the talk, move the row to `past`. When the recap is published, set `recap`
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Moved here from the site-maintenance skill. |
+| 1.1 | 2026-12-31 | The schedule moved from its own page to the Events page. |

@@ -5,12 +5,12 @@ who: admin
 covers:
 - src/data/club.json
 - src/data/open-professions.json
-version: 1.0
-checked: 2026-12-30
+version: 1.1
+checked: 2026-12-31
 ---
 # Update club facts
 
-Club facts are in `src/data/club.json`: officers, meeting time and place, mailing address, mission, code of conduct, guest visits and the steps to join. Open professions are in `src/data/open-professions.json`.
+Club facts are in `src/data/club.json`: officers, meeting time and place, mailing address, mission, how referrals work, code of conduct, guest visits and the steps to join. Open professions are in `src/data/open-professions.json`.
 
 ## Before you start
 
@@ -31,12 +31,12 @@ These facts come from the club's leadership, so a club admin has to ask.
 
 **A new place:** change everything under `meeting` in `src/data/club.json`, including both map links. Then search `src/content/posts` for the old name.
 
-**A new breakfast day is a bigger job.** "Wednesday" is written into the home page headline, the guest form and the date code. Search the whole `src` folder and `functions` for `Wednesday` and list every place in the pull request, so the admin can see what changed.
+**A new breakfast day is a bigger job.** "Wednesday" is written into the wording of several pages, the guest form and the date code. Search the whole `src` folder and `functions` for `Wednesday` and list every place in the pull request, so the admin can see what changed.
 
 ## Check
 
 - Search `src` for the old fact. It shouldn't be left anywhere a visitor can see.
-- Open the home, Visit and Membership pages.
+- Open the home, About, Visit and Membership pages.
 
 ## Gotchas
 
@@ -48,3 +48,4 @@ These facts come from the club's leadership, so a club admin has to ask.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-30 | Created. Lists every place the breakfast time is stored. |
+| 1.1 | 2026-12-31 | Added how referrals work, and the About page to the check. |
